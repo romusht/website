@@ -25,6 +25,45 @@
             align-items: center;
         }
 
+        /* Top-Right Personal Library Book Icon Button */
+        .library-link {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            z-index: 20;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb;
+            color: #1a1a1a;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .library-link svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .library-link:hover {
+            color: #007bff;
+            border-color: #007bff;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 123, 255, 0.14);
+        }
+
+        .library-link:focus-visible {
+            outline: 2px solid #007bff;
+            outline-offset: 2px;
+        }
+
         /* Video Styling - 80% Size Increase */
         .corner-video {
             position: absolute;
@@ -99,10 +138,28 @@
         @media (max-width: 768px) {
             .corner-video { width: 300px; }
             h1 { font-size: 12vw; }
+            .library-link {
+                top: 16px;
+                right: 16px;
+                padding: 10px;
+            }
+            .library-link span {
+                display: none;
+            }
         }
     </style>
 </head>
 <body>
+
+    <a href="/library/" class="library-link" aria-label="Personal Library" title="Personal Library">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+        </svg>
+        <span>Library</span>
+    </a>
 
     <div class="main-wrapper">
         
