@@ -1,1 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Library — Romush</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #11100f;
+      --bg-surface: #191716;
+      --bg-mat: #1c1a18;
+      --bg-input: #23201e;
+      --border-subtle: #2e2a27;
+      --border-strong: #3f3a36;
+      --text-primary: #f5f2ed;
+      --text-secondary: #a8a29e;
+      --text-muted: #78716c;
+      --accent-amber: #f59e0b;
+      --accent-blue: #38bdf8;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --shelf-top: #36302b;
+      --shelf-front: #24201c;
+      --shelf-shadow: rgba(0, 0, 0, 0.75);
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 64px;
+      background-image: radial-gradient(circle at 50% 0%, #1d1a17 0%, #11100f 65%);
+    }
+
+    .app-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px;
+    }
+
+    /* Top Navigation & Header */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.18s ease;
+    }
+
+    .home-link:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      transform: translateX(-2px);
+    }
+
+    .title-
