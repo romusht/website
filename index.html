@@ -25,11 +25,10 @@
             align-items: center;
         }
 
-        /* Top-Right Personal Library Book Icon Button */
-        .library-link {
+        /* Top Corner Pill Buttons */
+        .top-link {
             position: fixed;
             top: 24px;
-            right: 24px;
             z-index: 20;
             display: inline-flex;
             align-items: center;
@@ -46,20 +45,28 @@
             transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .library-link svg {
+        .websites-link {
+            left: 24px;
+        }
+
+        .library-link {
+            right: 24px;
+        }
+
+        .top-link svg {
             width: 20px;
             height: 20px;
             flex-shrink: 0;
         }
 
-        .library-link:hover {
+        .top-link:hover {
             color: #007bff;
             border-color: #007bff;
             transform: translateY(-2px);
             box-shadow: 0 6px 16px rgba(0, 123, 255, 0.14);
         }
 
-        .library-link:focus-visible {
+        .top-link:focus-visible {
             outline: 2px solid #007bff;
             outline-offset: 2px;
         }
@@ -138,12 +145,17 @@
         @media (max-width: 768px) {
             .corner-video { width: 300px; }
             h1 { font-size: 12vw; }
-            .library-link {
+            .top-link {
                 top: 16px;
-                right: 16px;
                 padding: 10px;
             }
-            .library-link span {
+            .websites-link {
+                left: 16px;
+            }
+            .library-link {
+                right: 16px;
+            }
+            .top-link span {
                 display: none;
             }
         }
@@ -151,7 +163,18 @@
 </head>
 <body>
 
-    <a href="/library/" class="library-link" aria-label="Personal Library" title="Personal Library">
+    <a href="/useful-websites/" class="top-link websites-link" aria-label="Useful Websites" title="Useful Websites">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <span>Useful Websites</span>
+    </a>
+
+    <a href="/library/" class="top-link library-link" aria-label="Personal Library" title="Personal Library">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2"
              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
