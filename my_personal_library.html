@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Personal Library</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Kalam (handwritten), JetBrains Mono (UI/meta), Instrument Serif & Playfair Display (editorial titles), Inter (body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Kalam:wght@400;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500;1,700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & TEXTURES
+       ========================================================================== */
+    :root {
+      --bg-ebony: #0b0a09;
+      --bg-mat: #131211;
+      --border-subtle: #2a2724;
+      --cream: #f2ece1;
+      --muted: #8a837a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-ebony);
+      color: var(--cream);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      /* Subtle horizontal dark wood-grain CSS texture */
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.014) 0px,
+          rgba(255, 255, 255, 0.014) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.25) 0px,
+          rgba(0, 0, 0, 0.25) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        radial-gradient(ellipse at 50% 0%, rgba(56, 48, 40, 0.22) 0%, transparent 65%);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-hand {
+      font-family: 'Kalam', cursive;
+    }
+
+    .font-mono-ui {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Instrument Serif', 'Playfair Display', Georgia, serif;
+    }
+
+    .font-playfair {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* ==========================================================================
+       BOOKSHELF SCROLL CONTAINER & WOODEN LEDGE
+       ========================================================================== */
+    .shelf-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .shelf-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wood-ledge {
+      height: 18px;
+      background: linear-gradient(
+        180deg,
+        #352c24 0%,
+        #231c17 18%,
+        #171310 55%,
+        #0d0b09 100%
+      );
+      border-top: 1px solid rgba(255, 240, 220, 0.14);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.85),
+        0 4px 10px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    .wood-ledge::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 2px,
+        transparent 2px,
+        transparent 16px
+      );
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       TACTILE 3D BOOK SPINES
+       ========================================================================== */
+    .book-spine-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      flex-shrink: 0;
+      padding-top: 64px; /* Space for hover lift & "this one!" label */
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-spine {
+      position: relative;
+      border-radius: 3px 3px 1px 1px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 4px 10px 4px;
+      user-select: none;
+      transform-origin: bottom center;
+      transition:
+        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.28s ease,
+        filter 0.25s ease;
+      /* Cylindrical 3D book spine lighting & crease groove */
+      background-image:
+        linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.22) 0%,
+          rgba(255, 255, 255, 0.08) 7%,
+          rgba(0, 0, 0, 0.24) 11%,
+          rgba(255, 255, 255, 0.08) 15%,
+          rgba(255, 255, 255, 0.02) 48%,
+          rgba(0, 0, 0, 0.14) 86%,
+          rgba(0, 0, 0, 0.42) 100%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.12) 0%,
+          transparent 6%,
+          transparent 94%,
+          rgba(0, 0, 0, 0.35) 100%
+        );
+      box-shadow:
+        -2px 0 6px rgba(0, 0, 0, 0.45),
+        2px 0 6px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .book-spine:hover {
+      transform: translateY(-14px);
+      box-shadow:
+        -4px 14px 22px rgba(0, 0, 0, 0.72),
+        4px 14px 22px rgba(0, 0, 0, 0.65),
+        0 0 18px rgba(242, 236, 225, 0.12);
+      z-index: 20;
+    }
+
+    .book-spine.is-active {
+      transform: translateY(-22px) scale(1.03);
+      box-shadow:
+        -6px 20px 30px rgba(0, 0, 0, 0.85),
+        6px 20px 30px rgba(0, 0, 0, 0.75),
+        0 0 0 1.5px rgba(242, 236, 225, 0.65),
+        0 0 26px rgba(242, 236, 225, 0.18);
+      z-index: 30;
+    }
+
+    .spine-title {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      max-height: 76%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      line-height: 1.1;
+      letter-spacing: 0.02em;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+    }
+
+    .spine-band {
+      width: 82%;
+      height: 1.5px;
+      opacity: 0.35;
+      border-radius: 1px;
+    }
+
+    /* ==========================================================================
+       DARK DESK MAT DETAIL PANEL & 3D BOOK COVER
+       ========================================================================== */
+    .desk-mat {
+      background-color: var(--bg-mat);
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 5px
+        );
+      border: 1px solid #2d2a26;
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .book-cover-3d {
+      position: relative;
+      transform: rotate(-2.5deg);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      border-radius: 3px 8px 8px 3px;
+      box-shadow:
+        -8px 16px 32px rgba(0, 0, 0, 0.75),
+        -2px 4px 10px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    .book-cover-3d:hover {
+      transform: rotate(-0.8deg) translateY(-3px);
+      box-shadow:
+        -10px 22px 40px rgba(0, 0, 0, 0.85),
+        -2px 6px 14px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Realistic book spine hinge crease on left of cover */
+    .book-cover-crease {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 22px;
+      background: linear-gradient(
+        90deg,
+        rgba(0, 0, 0, 0.32) 0%,
+        rgba(255, 255, 255, 0.14) 24%,
+        rgba(0, 0, 0, 0.28) 46%,
+        rgba(255, 255, 255, 0.12) 62%,
+        transparent 100%
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Subtle page-edge shimmer on right */
+    .book-cover-pages {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      right: 0;
+      width: 4px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(0, 0, 0, 0.25) 45%,
+        rgba(255, 255, 255, 0.15) 100%
+      );
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Surprise Me floating annotation */
+    @keyframes floatBadge {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-4px) rotate(-1deg); }
+    }
+
+    .surprise-tag {
+      animation: floatBadge 2.2s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-mat {
+      animation: fadeSlideUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#f2ece1] selection:text-[#111]">
+
+  <!-- MAIN CONTAINER -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 pt-8 sm:pt-11 pb-20">
+
+    <!-- ====================================================================
+         HEADER & METADATA BAR
+         ==================================================================== -->
+    <header class="mb-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <!-- Handwritten Title + Hand-drawn Curved Arrow -->
+        <div class="relative inline-flex items-start gap-2">
+          <h1 class="font-hand font-bold text-4xl sm:text-5xl text-[#f7f3eb] tracking-tight leading-none select-none">
+            My Personal Library
+          </h1>
+          <!-- Delicate hand-drawn curved SVG arrow pointing down toward shelf -->
+          <svg class="w-8 h-10 text-[#d8d0c5] opacity-85 mt-2 -ml-0.5 shrink-0" viewBox="0 0 42 52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 6 C 22 8, 30 22, 26 42" />
+            <path d="M19 36 L 26 44 L 33 36" />
+          </svg>
+        </div>
+
+        <!-- Action Pill Buttons -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <button
+            id="btn-surprise"
+            type="button"
+            class="font-mono-ui text-[11px] tracking-[0.12em] uppercase px-4 py-2 rounded-full border border-[#3a3632] bg-[#141311] text-[#e8e1d5] hover:border-[#f2ece1] hover:bg-[#f2ece1] hover:text-[#111] transition-all duration-200 cursor-pointer"
+          >
+            ✦ Surprise Me
+          </button>
+          <button
+            id="btn-add-book"
+            type="button"
+            class="font-mono-ui text-[11px] tracking-[0.12em] uppercase px-4 py-2 rounded-full border border-[#524c45] bg-[#1a1816] text-[#f2ece1] hover:border-[#f2ece1] hover:bg-[#f2ece1] hover:text-[#111] transition-all duration-200 cursor-pointer"
+          >
+            + Add Book
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Counters Metadata Bar -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <p id="library-stats" class="font-mono-ui text-[11px] sm:text-xs tracking-[0.14em] uppercase text-[#8f887e]">
+          22 BOOKS · 11 READ · 4 SHELVES
+        </p>
+        <span id="toast-status" class="font-mono-ui text-[11px] tracking-[0.12em] uppercase text-[#c8b99c] opacity-0 transition-opacity duration-300"></span>
+      </div>
+
+      <!-- Full-Width Dark Pill Search Bar -->
+      <div class="mt-5 relative">
+        <svg class="w-4 h-4 text-[#7c756c] absolute left-5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="search-input"
+          type="text"
+          autocomplete="off"
+          placeholder="WHAT ARE YOU LOOKING FOR?"
+          class="w-full rounded-full bg-[#131210] border border-[#2d2925] pl-12 pr-12 py-3.5 font-mono-ui text-xs tracking-[0.12em] uppercase text-[#f2ece1] placeholder-[#6f6860] focus:outline-none focus:border-[#6a6258] focus:bg-[#161513] transition-colors"
+        />
+        <button
+          id="btn-clear-search"
+          type="button"
+          aria-label="Clear search"
+          class="hidden absolute right-4 top-1/2 -translate-y-1/2 font-mono-ui text-[10px] tracking-[0.1em] uppercase px-2.5 py-1 rounded-full bg-[#24211e] text-[#c5bdb2] hover:text-white cursor-pointer"
+        >
+          CLEAR
+        </button>
+      </div>
+
+      <!-- Tag / Category Filter Pills -->
+      <div id="tag-filters" class="mt-4 flex flex-wrap items-center gap-2">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Physical Shelf Filter Row -->
+      <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+        <span class="font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#6e675e] mr-1.5">
+          SHELF:
+        </span>
+        <div id="shelf-filters" class="flex flex-wrap items-center gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Live Filtered Count -->
+      <div id="filter-count-bar" class="mt-3 min-h-[18px]">
+        <p id="filter-count-text" class="font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#7f786e]"></p>
+      </div>
+    </header>
+
+    <!-- ====================================================================
+         INTERACTIVE 3D BOOKSHELF
+         ==================================================================== -->
+    <section aria-label="Interactive Bookshelf" class="relative mt-2">
+      <!-- Left Scroll Chevron -->
+      <button
+        id="scroll-left"
+        type="button"
+        aria-label="Scroll shelf left"
+        class="hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-[#12110f]/85 border border-[#2f2b27] text-[#cfc7bc] hover:text-white hover:border-[#6b6359] absolute -left-3 top-[55%] -translate-y-1/2 z-40 backdrop-blur-sm transition-all cursor-pointer shadow-lg"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Right Scroll Chevron -->
+      <button
+        id="scroll-right"
+        type="button"
+        aria-label="Scroll shelf right"
+        class="hidden sm:flex items-center justify-center w-9 h-9 rounded-full bg-[#12110f]/85 border border-[#2f2b27] text-[#cfc7bc] hover:text-white hover:border-[#6b6359] absolute -right-3 top-[55%] -translate-y-1/2 z-40 backdrop-blur-sm transition-all cursor-pointer shadow-lg"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+
+      <!-- Horizontal Scrollable Spines Row -->
+      <div
+        id="bookshelf-scroll"
+        class="shelf-scroll overflow-x-auto overflow-y-visible px-4 sm:px-8 pb-0 flex items-end gap-[5px] min-h-[330px]"
+      >
+        <!-- Book Spines Rendered Here -->
+      </div>
+
+      <!-- Realistic Dark Wooden Shelf Ledge -->
+      <div class="wood-ledge rounded-sm w-full"></div>
+
+      <!-- Hovered Book Title / Helper Text Underneath Shelf -->
+      <div class="mt-4 min-h-[36px] flex items-center justify-center text-center px-4">
+        <div id="shelf-caption" class="transition-all duration-200">
+          <p class="font-mono-ui text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-[#746d64]">
+            HOVER A BOOK TO SEE ITS NAME · CLICK TO OPEN · FILTER BY TAG OR SHELF
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         BOOK DETAIL PANEL (DARK DESK MAT BELOW SHELF)
+         ==================================================================== -->
+    <section id="detail-section" class="mt-6 hidden" aria-live="polite">
+      <div id="detail-mat" class="desk-mat rounded-2xl p-6 sm:p-8 lg:p-10 animate-mat">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+          <!-- Left Column: Tilted 3D Book Cover -->
+          <div class="md:col-span-4 lg:col-span-4 flex flex-col items-center justify-center pt-2">
+            <div id="detail-cover-container" class="w-52 sm:w-60 aspect-[2/3] book-cover-3d">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Right Column: Metadata, Title, Description, Notes, Badges, Controls -->
+          <div class="md:col-span-8 lg:col-span-8 flex flex-col">
+            <!-- Top Monospace Metadata Line -->
+            <p id="detail-meta" class="font-mono-ui text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-[#8f877d]">
+              SHELF: STUDY TOP · SLOT A-01 · HARDCOVER · 384 PAGES · 2019
+            </p>
+
+            <!-- Expressive Italic Serif Book Title -->
+            <h2 id="detail-title" class="mt-2 font-serif-editorial italic text-4xl sm:text-5xl text-[#f7f3eb] leading-[1.08]">
+              Book Title
+            </h2>
+
+            <!-- Author Name -->
+            <p id="detail-author" class="mt-2 font-mono-ui text-xs tracking-[0.15em] uppercase text-[#b8afa4]">
+              BY AUTHOR NAME
+            </p>
+
+            <!-- Book Description -->
+            <p id="detail-description" class="mt-5 text-sm sm:text-[15px] leading-relaxed text-[#cfc8be] font-light">
+              Description goes here.
+            </p>
+
+            <!-- Highlighted "My Notes" Section with Inline Editing -->
+            <div class="mt-5 rounded-xl bg-[#191715] border border-[#2d2925] p-4">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#a99d8e]">
+                  ✎ MY NOTES
+                </span>
+                <button
+                  id="btn-edit-note"
+                  type="button"
+                  class="font-mono-ui text-[10px] tracking-[0.12em] uppercase text-[#8e867c] hover:text-[#f2ece1] transition-colors cursor-pointer"
+                >
+                  EDIT NOTE
+                </button>
+              </div>
+              <p id="detail-notes-view" class="text-sm text-[#e2dbd0] italic leading-relaxed"></p>
+              <div id="detail-notes-editor" class="hidden mt-2">
+                <textarea
+                  id="detail-notes-input"
+                  rows="3"
+                  class="w-full rounded-lg bg-[#11100e] border border-[#3a3530] p-2.5 text-sm text-[#f2ece1] focus:outline-none focus:border-[#786f64]"
+                  placeholder="Write your personal thoughts, favorite quote, or page reference..."
+                ></textarea>
+                <div class="mt-2 flex items-center justify-end gap-2">
+                  <button
+                    id="btn-cancel-note"
+                    type="button"
+                    class="font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3 py-1.5 rounded-full border border-[#35312d] text-[#a9a196] hover:text-white cursor-pointer"
+                  >
+                    CANCEL
+                  </button>
+                  <button
+                    id="btn-save-note"
+                    type="button"
+                    class="font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3.5 py-1.5 rounded-full bg-[#f2ece1] text-[#111] font-medium hover:bg-white cursor-pointer"
+                  >
+                    SAVE NOTE
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Badges Row: Shelf Location, Clickable Tags, Loaned-To -->
+            <div id="detail-badges" class="mt-5 flex flex-wrap items-center gap-2">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Reading Status Selector Pill -->
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <span class="font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#7f776e]">
+                STATUS:
+              </span>
+              <div class="inline-flex rounded-full bg-[#0e0d0c] border border-[#2d2925] p-1 gap-1" role="group" aria-label="Reading status">
+                <button data-status="UNREAD" class="status-pill font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
+                  UNREAD
+                </button>
+                <button data-status="READING" class="status-pill font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
+                  READING
+                </button>
+                <button data-status="READ" class="status-pill font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3.5 py-1.5 rounded-full transition-all cursor-pointer">
+                  READ ✓
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Controls Bar -->
+            <div class="mt-7 pt-5 border-t border-[#262320] flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <button
+                  id="btn-prev-book"
+                  type="button"
+                  class="font-mono-ui text-[10px] sm:text-[11px] tracking-[0.12em] uppercase px-3.5 py-2 rounded-full border border-[#332f2b] text-[#d5cdc2] hover:border-[#f2ece1] hover:text-white transition-colors cursor-pointer"
+                >
+                  &lt; PREVIOUS
+                </button>
+                <button
+                  id="btn-next-book"
+                  type="button"
+                  class="font-mono-ui text-[10px] sm:text-[11px] tracking-[0.12em] uppercase px-3.5 py-2 rounded-full border border-[#332f2b] text-[#d5cdc2] hover:border-[#f2ece1] hover:text-white transition-colors cursor-pointer"
+                >
+                  NEXT &gt;
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button
+                  id="btn-copy-link"
+                  type="button"
+                  class="font-mono-ui text-[10px] sm:text-[11px] tracking-[0.12em] uppercase px-3.5 py-2 rounded-full border border-[#332f2b] text-[#d5cdc2] hover:border-[#f2ece1] hover:text-white transition-colors cursor-pointer"
+                >
+                  COPY LINK
+                </button>
+                <button
+                  id="btn-shelve-it"
+                  type="button"
+                  class="font-mono-ui text-[10px] sm:text-[11px] tracking-[0.12em] uppercase px-4 py-2 rounded-full bg-[#24211e] border border-[#3f3a34] text-[#f2ece1] hover:bg-[#f2ece1] hover:text-[#111] transition-colors cursor-pointer"
+                >
+                  SHELVE IT
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ====================================================================
+       ADD BOOK MODAL
+       ==================================================================== -->
+  <div
+    id="add-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="add-modal-title"
+  >
+    <div class="desk-mat w-full max-w-xl rounded-2xl p-6 sm:p-7 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-[#292622]">
+        <div>
+          <h3 id="add-modal-title" class="font-hand font-bold text-3xl text-[#f7f3eb]">
+            Add a Book to Your Shelf
+          </h3>
+          <p class="font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#888076] mt-0.5">
+            SAVED AUTOMATICALLY TO YOUR BROWSER
+          </p>
+        </div>
+        <button
+          id="btn-close-modal"
+          type="button"
+          aria-label="Close modal"
+          class="w-8 h-8 rounded-full border border-[#35312c] text-[#a79f95] hover:text-white hover:border-[#f2ece1] flex items-center justify-center cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="add-book-form" class="mt-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-1.5">
+              TITLE *
+            </label>
+            <input
+              name="title"
+              required
+              type="text"
+              placeholder="e.g. Invisible Cities"
+              class="w-full rounded-lg bg-[#0e0d0c] border border-[#2f2b27] px-3.5 py-2.5 text-sm text-[#f2ece1] focus:outline-none focus:border-[#787066]"
+            />
+          </div>
+          <div>
+            <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-1.5">
+              AUTHOR *
+            </label>
+            <input
+              name="author"
+              required
+              type="text"
+              placeholder="e.g. Italo Calvino"
+              class="w-full rounded-lg bg-[#0e0d0c] border border-[#2f2b27] px-3.5 py-2.5 text-sm text-[#f2ece1] focus:outline-none focus:border-[#787066]"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-1.5">
+              SHELF
+            </label>
+            <select
+              name="shelf"
+              class="w-full rounded-lg bg-[#0e0d0c] border border-[#2f2b27] px-3 py-2.5 font-mono-ui text-xs text-[#f2ece1] focus:outline-none focus:border-[#787066]"
+            >
+              <option value="STUDY TOP">STUDY TOP</option>
+              <option value="STUDY MIDDLE">STUDY MIDDLE</option>
+              <option value="LIVING ROOM">LIVING ROOM</option>
+              <option value="BEDSIDE">BEDSIDE</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-1.5">
+              STATUS
+            </label>
+            <select
+              name="status"
+              class="w-full rounded-lg bg-[#0e0d0c] border border-[#2f2b27] px-3 py-2.5 font-mono-ui text-xs text-[#f2ece1] focus:outline-none focus:border-[#787066]"
+            >
+              <option value="UNREAD">UNREAD</option>
+              <option value="READING">READING</option>
+              <option value="READ">READ</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-1.5">
+              PAGES
+            </label>
+            <input
+              name="pages"
+              type="number"
+              min="40"
+              max="1600"
+              value="280"
+              class="w-full rounded-lg bg-[#0e0d0c] border border-[#2f2b27] px-3 py-2.5 font-mono-ui text-xs text-[#f2ece1] focus:outline-none focus:border-[#787066]"
+            />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-1.5">
+              TAGS (COMMA-SEPARATED)
+            </label>
+            <input
+              name="tags"
+              type="text"
+              placeholder="FICTION, PHILOSOPHY, DESIGN"
+              class="w-full rounded-lg bg-[#0e0d0c] border border-[#2f2b27] px-3.5 py-2.5 font-mono-ui text-xs uppercase text-[#f2ece1] focus:outline-none focus:border-[#787066]"
+            />
+          </div>
+          <div>
+            <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-1.5">
+              LOANED TO (OPTIONAL)
+            </label>
+            <input
+              name="loanedTo"
+              type="text"
+              placeholder="e.g. Arun"
+              class="w-full rounded-lg bg-[#0e0d0c] border border-[#2f2b27] px-3.5 py-2.5 text-sm text-[#f2ece1] focus:outline-none focus:border-[#787066]"
+            />
+          </div>
+        </div>
+
+        <!-- Spine Color Picker -->
+        <div>
+          <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-2">
+            SPINE COLOR
+          </label>
+          <div id="color-swatches" class="flex flex-wrap items-center gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+          <input type="hidden" name="color" id="selected-color-input" value="#b83b2c" />
+        </div>
+
+        <div>
+          <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-1.5">
+            DESCRIPTION
+          </label>
+          <textarea
+            name="description"
+            rows="2"
+            placeholder="A brief summary of what this book is about..."
+            class="w-full rounded-lg bg-[#0e0d0c] border border-[#2f2b27] px-3.5 py-2 text-sm text-[#f2ece1] focus:outline-none focus:border-[#787066]"
+          ></textarea>
+        </div>
+
+        <div>
+          <label class="block font-mono-ui text-[10px] tracking-[0.14em] uppercase text-[#9a9288] mb-1.5">
+            MY NOTES
+          </label>
+          <textarea
+            name="notes"
+            rows="2"
+            placeholder="Why you picked it up, favorite quote, or where you bought it..."
+            class="w-full rounded-lg bg-[#0e0d0c] border border-[#2f2b27] px-3.5 py-2 text-sm text-[#f2ece1] focus:outline-none focus:border-[#787066]"
+          ></textarea>
+        </div>
+
+        <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#262320]">
+          <button
+            id="btn-cancel-modal"
+            type="button"
+            class="font-mono-ui text-[11px] tracking-[0.12em] uppercase px-4 py-2 rounded-full border border-[#35312c] text-[#a79f95] hover:text-white cursor-pointer"
+          >
+            CANCEL
+          </button>
+          <button
+            type="submit"
+            class="font-mono-ui text-[11px] tracking-[0.12em] uppercase px-5 py-2 rounded-full bg-[#f2ece1] text-[#111] font-medium hover:bg-white transition-colors cursor-pointer"
+          >
+            PLACE ON SHELF
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       APPLICATION LOGIC
+       ==================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'personal_library_books_v1';
+
+      // Curated book-binding color palette
+      const BINDING_PALETTE = [
+        { name: 'Crimson', bg: '#b83228', text: '#faf3e8', accent: '#f3c69f' },
+        { name: 'Mustard', bg: '#d6a428', text: '#1a150b', accent: '#3d2c0b' },
+        { name: 'Emerald', bg: '#1e6b48', text: '#f4efe6', accent: '#b7dec7' },
+        { name: 'Cobalt', bg: '#224c8c', text: '#f5f2eb', accent: '#b5d0f5' },
+        { name: 'Terracotta', bg: '#c45c33', text: '#fbf5ec', accent: '#f6d1bd' },
+        { name: 'Deep Plum', bg: '#562b4d', text: '#f7eef4', accent: '#dfb7d4' },
+        { name: 'Warm Ivory', bg: '#e6dcc8', text: '#1d1a16', accent: '#756651' },
+        { name: 'Forest Teal', bg: '#1c5c63', text: '#f2f0ea', accent: '#a8d8dc' },
+        { name: 'Slate', bg: '#32373d', text: '#f0ece4', accent: '#b8c0c8' },
+        { name: 'Olive', bg: '#5a6332', text: '#f6f2e8', accent: '#d8deb6' }
+      ];
+
+      const SHELVES = ['ALL SHELVES', 'STUDY TOP', 'STUDY MIDDLE', 'LIVING ROOM', 'BEDSIDE'];
+
+      // 22 curated real books across 4 shelves
+      const DEFAULT_BOOKS = [
+        {
+          id: 'meditations',
+          title: 'Meditations',
+          author: 'Marcus Aurelius',
+          shelf: 'BEDSIDE',
+          slot: 'D-01',
+          format: 'HARDCOVER',
+          pages: 254,
+          year: 2002,
+          publisher: 'Modern Library',
+          tags: ['PHILOSOPHY', 'HISTORY'],
+          status: 'READ',
+          color: '#e6dcc8',
+          textColor: '#1d1a16',
+          accentColor: '#756651',
+          height: 222,
+          width: 40,
+          fontStyle: 'serif',
+          coverStyle: 'rings',
+          loanedTo: '',
+          description: 'Private journals of the Roman emperor Marcus Aurelius, offering timeless Stoic reflections on duty, impermanence, and inner stillness.',
+          notes: 'Gregory Hays translation. I keep this within arm’s reach—Book IV and Book VIII never fail to reset a noisy week.'
+        },
+        {
+          id: 'thinking-fast-and-slow',
+          title: 'Thinking, Fast and Slow',
+          author: 'Daniel Kahneman',
+          shelf: 'STUDY TOP',
+          slot: 'A-01',
+          format: 'HARDCOVER',
+          pages: 499,
+          year: 2011,
+          publisher: 'Farrar, Straus and Giroux',
+          tags: ['PSYCHOLOGY', 'ECONOMICS'],
+          status: 'READ',
+          color: '#d6a428',
+          textColor: '#1a150b',
+          accentColor: '#3d2c0b',
+          height: 258,
+          width: 54,
+          fontStyle: 'sans',
+          coverStyle: 'split',
+          loanedTo: '',
+          description: 'A landmark tour of the two systems that drive the way we think—fast, intuitive System 1 and slower, deliberative System 2.',
+          notes: 'The chapters on anchoring, base-rate neglect, and the experiencing vs. remembering self completely changed how I make decisions.'
+        },
+        {
+          id: 'design-of-everyday-things',
+          title: 'The Design of Everyday Things',
+          author: 'Don Norman',
+          shelf: 'STUDY MIDDLE',
+          slot: 'B-01',
+          format: 'PAPERBACK',
+          pages: 368,
+          year: 2013,
+          publisher: 'Basic Books',
+          tags: ['DESIGN', 'PSYCHOLOGY'],
+          status: 'READ',
+          color: '#b83228',
+          textColor: '#faf3e8',
+          accentColor: '#f3c69f',
+          height: 236,
+          width: 46,
+          fontStyle: 'sans',
+          coverStyle: 'grid',
+          loanedTo: 'ARUN',
+          description: 'The foundational guide to human-centered design, explaining affordances, signifiers, conceptual models, and why bad doors are never the user’s fault.',
+          notes: 'Lent to Arun last month for his product studio class. Still the best book on noticing friction in physical objects.'
+        },
+        {
+          id: 'sapiens',
+          title: 'Sapiens: A Brief History of Humankind',
+          author: 'Yuval Noah Harari',
+          shelf: 'LIVING ROOM',
+          slot: 'C-01',
+          format: 'HARDCOVER',
+          pages: 464,
+          year: 2015,
+          publisher: 'Harper',
+          tags: ['HISTORY', 'SCIENCE & TECH'],
+          status: 'READ',
+          color: '#c45c33',
+          textColor: '#fbf5ec',
+          accentColor: '#f6d1bd',
+          height: 254,
+          width: 52,
+          fontStyle: 'serif',
+          coverStyle: 'arch',
+          loanedTo: '',
+          description: 'A sweeping narrative of how Homo sapiens moved from an unremarkable ape to the architect of empires, money, religions, and algorithms.',
+          notes: 'The framing of shared fictions—currencies, nations, corporations—as the glue of human cooperation is unforgettable.'
+        },
+        {
+          id: 'godel-escher-bach',
+          title: 'Gödel, Escher, Bach',
+          author: 'Douglas Hofstadter',
+          shelf: 'STUDY TOP',
+          slot: 'A-02',
+          format: 'HARDCOVER',
+          pages: 777,
+          year: 1999,
+          publisher: 'Basic Books',
+          tags: ['SCIENCE & TECH', 'PHILOSOPHY'],
+          status: 'READING',
+          color: '#224c8c',
+          textColor: '#f5f2eb',
+          accentColor: '#b5d0f5',
+          height: 265,
+          width: 56,
+          fontStyle: 'serif',
+          coverStyle: 'rings',
+          loanedTo: '',
+          description: 'An exuberant exploration of strange loops, self-reference, formal systems, and how consciousness emerges from meaningless symbols.',
+          notes: 'Currently on chapter 9. Taking it slow with a pencil—the Achilles and the Tortoise dialogues are pure joy.'
+        },
+        {
+          id: 'invisible-cities',
+          title: 'Invisible Cities',
+          author: 'Italo Calvino',
+          shelf: 'BEDSIDE',
+          slot: 'D-02',
+          format: 'PAPERBACK',
+          pages: 165,
+          year: 1974,
+          publisher: 'Harcourt',
+          tags: ['FICTION', 'DESIGN'],
+          status: 'READ',
+          color: '#1c5c63',
+          textColor: '#f2f0ea',
+          accentColor: '#a8d8dc',
+          height: 204,
+          width: 36,
+          fontStyle: 'serif',
+          coverStyle: 'arch',
+          loanedTo: '',
+          description: 'Marco Polo describes fifty-five imaginary cities to an aging Kublai Khan, weaving a poetic meditation on memory, desire, and urban form.',
+          notes: 'Every two-page city feels like an architectural dream. Best read one or two cities before sleep.'
+        },
+        {
+          id: 'the-innovators',
+          title: 'The Innovators',
+          author: 'Walter Isaacson',
+          shelf: 'STUDY TOP',
+          slot: 'A-03',
+          format: 'HARDCOVER',
+          pages: 542,
+          year: 2014,
+          publisher: 'Simon & Schuster',
+          tags: ['BIOGRAPHY', 'SCIENCE & TECH', 'HISTORY'],
+          status: 'READ',
+          color: '#32373d',
+          textColor: '#f0ece4',
+          accentColor: '#b8c0c8',
+          height: 260,
+          width: 54,
+          fontStyle: 'sans',
+          coverStyle: 'grid',
+          loanedTo: '',
+          description: 'The collaborative history of the digital revolution, from Ada Lovelace and Alan Turing to the architects of the transistor, internet, and web.',
+          notes: 'Loved how it dismantles the lone-genius myth—almost every breakthrough came from small, weirdly complementary teams.'
+        },
+        {
+          id: 'the-psychology-of-money',
+          title: 'The Psychology of Money',
+          author: 'Morgan Housel',
+          shelf: 'STUDY MIDDLE',
+          slot: 'B-02',
+          format: 'PAPERBACK',
+          pages: 252,
+          year: 2020,
+          publisher: 'Harriman House',
+          tags: ['ECONOMICS', 'PSYCHOLOGY'],
+          status: 'READ',
+          color: '#1e6b48',
+          textColor: '#f4efe6',
+          accentColor: '#b7dec7',
+          height: 224,
+          width: 40,
+          fontStyle: 'sans',
+          coverStyle: 'split',
+          loanedTo: '',
+          description: 'Nineteen short stories exploring the strange ways people think about wealth, compounding, greed, and knowing what is enough.',
+          notes: '“Wealth is what you don’t see.” Clear, calm, and completely free of jargon.'
+        },
+        {
+          id: 'man-search-for-meaning',
+          title: "Man's Search for Meaning",
+          author: 'Viktor E. Frankl',
+          shelf: 'BEDSIDE',
+          slot: 'D-03',
+          format: 'PAPERBACK',
+          pages: 184,
+          year: 2006,
+          publisher: 'Beacon Press',
+          tags: ['PSYCHOLOGY', 'BIOGRAPHY', 'PHILOSOPHY'],
+          status: 'READ',
+          color: '#562b4d',
+          textColor: '#f7eef4',
+          accentColor: '#dfb7d4',
+          height: 208,
+          width: 37,
+          fontStyle: 'serif',
+          coverStyle: 'rings',
+          loanedTo: '',
+          description: 'Psychiatrist Viktor Frankl’s memoir of surviving Nazi concentration camps and his foundational theory of logotherapy—the human drive for meaning.',
+          notes: 'Short enough to finish in a weekend, heavy enough to stay with you for decades.'
+        },
+        {
+          id: 'the-art-of-doing-science',
+          title: 'The Art of Doing Science and Engineering',
+          author: 'Richard W. Hamming',
+          shelf: 'STUDY TOP',
+          slot: 'A-04',
+          format: 'HARDCOVER',
+          pages: 432,
+          year: 2020,
+          publisher: 'Stripe Press',
+          tags: ['SCIENCE & TECH', 'PHILOSOPHY'],
+          status: 'UNREAD',
+          color: '#e6dcc8',
+          textColor: '#1d1a16',
+          accentColor: '#756651',
+          height: 248,
+          width: 48,
+          fontStyle: 'sans',
+          coverStyle: 'grid',
+          loanedTo: '',
+          description: 'A masterclass in style, taste, and independent thinking from Bell Labs pioneer Richard Hamming on how to do genuinely important work.',
+          notes: 'Picked up the Stripe Press hardcover. Planning to read this right after finishing Gödel, Escher, Bach.'
+        },
+        {
+          id: 'the-silk-roads',
+          title: 'The Silk Roads',
+          author: 'Peter Frankopan',
+          shelf: 'LIVING ROOM',
+          slot: 'C-02',
+          format: 'HARDCOVER',
+          pages: 636,
+          year: 2016,
+          publisher: 'Bloomsbury',
+          tags: ['HISTORY', 'ECONOMICS'],
+          status: 'UNREAD',
+          color: '#b83228',
+          textColor: '#faf3e8',
+          accentColor: '#f3c69f',
+          height: 262,
+          width: 55,
+          fontStyle: 'serif',
+          coverStyle: 'arch',
+          loanedTo: '',
+          description: 'A re-centering of world history along the trade routes connecting East and West, tracing how silk, spices, silver, and ideas shaped empires.',
+          notes: 'Gorgeous gold-stamped edition from a weekend bookshop haul.'
+        },
+        {
+          id: 'steal-like-an-artist',
+          title: 'The Creative Act: A Way of Being',
+          author: 'Rick Rubin',
+          shelf: 'LIVING ROOM',
+          slot: 'C-03',
+          format: 'HARDCOVER',
+          pages: 432,
+          year: 2023,
+          publisher: 'Penguin Press',
+          tags: ['DESIGN', 'PHILOSOPHY'],
+          status: 'READ',
+          color: '#5a6332',
+          textColor: '#f6f2e8',
+          accentColor: '#d8deb6',
+          height: 244,
+          width: 48,
+          fontStyle: 'serif',
+          coverStyle: 'rings',
+          loanedTo: '',
+          description: 'Legendary music producer Rick Rubin distills decades of creative practice into a luminous manual on noticing, patience, and taste.',
+          notes: 'Feels like a Zen manual for making things. Great to open to any random page when stuck.'
+        },
+        {
+          id: 'dune',
+          title: 'Dune',
+          author: 'Frank Herbert',
+          shelf: 'LIVING ROOM',
+          slot: 'C-04',
+          format: 'HARDCOVER',
+          pages: 688,
+          year: 1965,
+          publisher: 'Ace Books',
+          tags: ['FICTION', 'PHILOSOPHY'],
+          status: 'READ',
+          color: '#d6a428',
+          textColor: '#1a150b',
+          accentColor: '#3d2c0b',
+          height: 260,
+          width: 56,
+          fontStyle: 'serif',
+          coverStyle: 'split',
+          loanedTo: '',
+          description: 'Set on the desert planet Arrakis, this epic saga intertwines ecology, religion, politics, and human potential around the spice melange.',
+          notes: 'The world-building around water scarcity and ecology is still unmatched in science fiction.'
+        },
+        {
+          id: 'poor-economics',
+          title: 'Poor Economics',
+          author: 'Abhijit V. Banerjee & Esther Duflo',
+          shelf: 'STUDY MIDDLE',
+          slot: 'B-03',
+          format: 'PAPERBACK',
+          pages: 320,
+          year: 2011,
+          publisher: 'PublicAffairs',
+          tags: ['ECONOMICS', 'HISTORY'],
+          status: 'UNREAD',
+          color: '#1c5c63',
+          textColor: '#f2f0ea',
+          accentColor: '#a8d8dc',
+          height: 230,
+          width: 44,
+          fontStyle: 'sans',
+          coverStyle: 'grid',
+          loanedTo: '',
+          description: 'Nobel laureates use field experiments to rethink how poverty actually works—and why small, evidence-based interventions outperform grand theories.',
+          notes: 'Recommended by a friend in public policy. Excited to dive into the chapters on health and microfinance.'
+        },
+        {
+          id: 'norwegian-wood',
+          title: 'Norwegian Wood',
+          author: 'Haruki Murakami',
+          shelf: 'BEDSIDE',
+          slot: 'D-04',
+          format: 'PAPERBACK',
+          pages: 296,
+          year: 2000,
+          publisher: 'Vintage International',
+          tags: ['FICTION'],
+          status: 'READ',
+          color: '#c45c33',
+          textColor: '#fbf5ec',
+          accentColor: '#f6d1bd',
+          height: 222,
+          width: 42,
+          fontStyle: 'serif',
+          coverStyle: 'arch',
+          loanedTo: 'MAYA',
+          description: 'A nostalgic coming-of-age story set in late-1960s Tokyo, tracing Toru Watanabe’s memories of love, grief, jazz records, and quiet rain.',
+          notes: 'Lent to Maya. Pure autumnal melancholy—makes you want to put on a Beatles vinyl and walk through Tokyo.'
+        },
+        {
+          id: 'steve-jobs',
+          title: 'Steve Jobs',
+          author: 'Walter Isaacson',
+          shelf: 'STUDY MIDDLE',
+          slot: 'B-04',
+          format: 'HARDCOVER',
+          pages: 656,
+          year: 2011,
+          publisher: 'Simon & Schuster',
+          tags: ['BIOGRAPHY', 'DESIGN', 'SCIENCE & TECH'],
+          status: 'READ',
+          color: '#32373d',
+          textColor: '#f0ece4',
+          accentColor: '#b8c0c8',
+          height: 256,
+          width: 54,
+          fontStyle: 'sans',
+          coverStyle: 'split',
+          loanedTo: '',
+          description: 'An unvarnished portrait of the co-founder of Apple, exploring his obsession with typography, simplicity, and the intersection of technology and the liberal arts.',
+          notes: 'The anecdote about painting the back of the fence—caring about the unseen circuit board—stuck with me.'
+        },
+        {
+          id: 'scale',
+          title: 'Scale',
+          author: 'Geoffrey West',
+          shelf: 'STUDY TOP',
+          slot: 'A-05',
+          format: 'HARDCOVER',
+          pages: 496,
+          year: 2017,
+          publisher: 'Penguin Press',
+          tags: ['SCIENCE & TECH', 'ECONOMICS'],
+          status: 'UNREAD',
+          color: '#224c8c',
+          textColor: '#f5f2eb',
+          accentColor: '#b5d0f5',
+          height: 250,
+          width: 50,
+          fontStyle: 'sans',
+          coverStyle: 'rings',
+          loanedTo: '',
+          description: 'A physicist uncovers the hidden mathematical laws of scaling that govern organisms, cities, and companies—from heartbeats to urban innovation.',
+          notes: 'Fascinated by the idea that cities scale superlinearly while companies eventually die like organisms.'
+        },
+        {
+          id: 'a-pattern-language',
+          title: 'A Pattern Language',
+          author: 'Christopher Alexander',
+          shelf: 'STUDY MIDDLE',
+          slot: 'B-05',
+          format: 'HARDCOVER',
+          pages: 1171,
+          year: 1977,
+          publisher: 'Oxford University Press',
+          tags: ['DESIGN', 'PHILOSOPHY'],
+          status: 'READING',
+          color: '#1e6b48',
+          textColor: '#f4efe6',
+          accentColor: '#b7dec7',
+          height: 242,
+          width: 56,
+          fontStyle: 'serif',
+          coverStyle: 'grid',
+          loanedTo: '',
+          description: '253 timeless architectural patterns—from towns and courtyards to window seats and alcoves—showing how spaces make people feel truly alive.',
+          notes: 'Not a cover-to-cover read; I dip into 3–4 patterns every Sunday morning with coffee. Pattern #159 (Light on Two Sides) is gold.'
+        },
+        {
+          id: 'the-overstory',
+          title: 'The Overstory',
+          author: 'Richard Powers',
+          shelf: 'LIVING ROOM',
+          slot: 'C-05',
+          format: 'PAPERBACK',
+          pages: 512,
+          year: 2018,
+          publisher: 'W. W. Norton',
+          tags: ['FICTION', 'SCIENCE & TECH'],
+          status: 'UNREAD',
+          color: '#5a6332',
+          textColor: '#f6f2e8',
+          accentColor: '#d8deb6',
+          height: 246,
+          width: 49,
+          fontStyle: 'serif',
+          coverStyle: 'arch',
+          loanedTo: '',
+          description: 'Nine strangers are drawn together by the hidden, interconnected world of trees in a sweeping Pulitzer Prize-winning novel.',
+          notes: 'Heard the opening tree-centered vignettes are breathtaking. Saving for a rainy mountain trip.'
+        },
+        {
+          id: 'the-power-broker',
+          title: 'The Power Broker',
+          author: 'Robert A. Caro',
+          shelf: 'STUDY TOP',
+          slot: 'A-06',
+          format: 'PAPERBACK',
+          pages: 1246,
+          year: 1974,
+          publisher: 'Vintage',
+          tags: ['BIOGRAPHY', 'HISTORY'],
+          status: 'UNREAD',
+          color: '#562b4d',
+          textColor: '#f7eef4',
+          accentColor: '#dfb7d4',
+          height: 264,
+          width: 56,
+          fontStyle: 'serif',
+          coverStyle: 'split',
+          loanedTo: '',
+          description: 'The monumental biography of Robert Moses, the master builder who reshaped New York City’s bridges, parks, and expressways—and wielded immense political power.',
+          notes: 'My Mount Everest book. Bought it for the 99% Invisible read-along.'
+        },
+        {
+          id: 'the-elements-of-typographic-style',
+          title: 'The Elements of Typographic Style',
+          author: 'Robert Bringhurst',
+          shelf: 'STUDY MIDDLE',
+          slot: 'B-06',
+          format: 'PAPERBACK',
+          pages: 398,
+          year: 2012,
+          publisher: 'Hartley & Marks',
+          tags: ['DESIGN', 'HISTORY'],
+          status: 'READ',
+          color: '#e6dcc8',
+          textColor: '#1d1a16',
+          accentColor: '#756651',
+          height: 238,
+          width: 45,
+          fontStyle: 'serif',
+          coverStyle: 'rings',
+          loanedTo: '',
+          description: 'The poet’s handbook to letterforms, rhythm, proportion, and page geometry—widely considered the bible of modern typography.',
+          notes: '“Typography exists to honor content.” Even the physical margins of this book are a lesson in craft.'
+        },
+        {
+          id: 'the-righteous-mind',
+          title: 'The Righteous Mind',
+          author: 'Jonathan Haidt',
+          shelf: 'BEDSIDE',
+          slot: 'D-05',
+          format: 'PAPERBACK',
+          pages: 419,
+          year: 2012,
+          publisher: 'Vintage',
+          tags: ['PSYCHOLOGY', 'PHILOSOPHY'],
+          status: 'UNREAD',
+          color: '#b83228',
+          textColor: '#faf3e8',
+          accentColor: '#f3c69f',
+          height: 234,
+          width: 46,
+          fontStyle: 'sans',
+          coverStyle: 'split',
+          loanedTo: '',
+          description: 'An insightful investigation into moral psychology, explaining why good people are divided by politics and religion through the metaphor of the elephant and the rider.',
+          notes: 'Next up in my psychology stack after finishing my current bedside read.'
+        }
+      ];
+
+      // =====================================================================
+      // STATE
+      // =====================================================================
+      let books = loadBooks();
+      let activeTag = 'ALL';
+      let activeShelf = 'ALL SHELVES';
+      let searchQuery = '';
+      let selectedBookId = null;
+      let surpriseBookId = null;
+      let toastTimer = null;
+
+      // =====================================================================
+      // DOM REFERENCES
+      // =====================================================================
+      const statsEl = document.getElementById('library-stats');
+      const toastEl = document.getElementById('toast-status');
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('btn-clear-search');
+      const tagFiltersEl = document.getElementById('tag-filters');
+      const shelfFiltersEl = document.getElementById('shelf-filters');
+      const filterCountText = document.getElementById('filter-count-text');
+      const bookshelfEl = document.getElementById('bookshelf-scroll');
+      const shelfCaptionEl = document.getElementById('shelf-caption');
+
+      const detailSection = document.getElementById('detail-section');
+      const detailMat = document.getElementById('detail-mat');
+      const detailCoverContainer = document.getElementById('detail-cover-container');
+      const detailMeta = document.getElementById('detail-meta');
+      const detailTitle = document.getElementById('detail-title');
+      const detailAuthor = document.getElementById('detail-author');
+      const detailDescription = document.getElementById('detail-description');
+      const detailNotesView = document.getElementById('detail-notes-view');
+      const detailNotesEditor = document.getElementById('detail-notes-editor');
+      const detailNotesInput = document.getElementById('detail-notes-input');
+      const detailBadges = document.getElementById('detail-badges');
+
+      const btnSurprise = document.getElementById('btn-surprise');
+      const btnAddBook = document.getElementById('btn-add-book');
+      const btnPrevBook = document.getElementById('btn-prev-book');
+      const btnNextBook = document.getElementById('btn-next-book');
+      const btnCopyLink = document.getElementById('btn-copy-link');
+      const btnShelveIt = document.getElementById('btn-shelve-it');
+      const btnEditNote = document.getElementById('btn-edit-note');
+      const btnCancelNote = document.getElementById('btn-cancel-note');
+      const btnSaveNote = document.getElementById('btn-save-note');
+
+      const addModal = document.getElementById('add-modal');
+      const addBookForm = document.getElementById('add-book-form');
+      const colorSwatchesEl = document.getElementById('color-swatches');
+      const selectedColorInput = document.getElementById('selected-color-input');
+
+      // =====================================================================
+      // PERSISTENCE HELPERS
+      // =====================================================================
+      function loadBooks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed;
+            }
+          }
+        } catch (err) {
+          console.warn('Could not read localStorage, using default library.', err);
+        }
+        return JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+      }
+
+      function saveBooks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        } catch (err) {
+          console.warn('Could not save to localStorage.', err);
+        }
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('opacity-0');
+        }, 2200);
+      }
+
+      // =====================================================================
+      // FILTERING LOGIC
+      // =====================================================================
+      function getAllTags() {
+        const set = new Set();
+        books.forEach((b) => (b.tags || []).forEach((t) => set.add(t.toUpperCase())));
+        return ['ALL', ...Array.from(set).sort()];
+      }
+
+      function getFilteredBooks() {
+        const q = searchQuery.trim().toLowerCase();
+        return books.filter((b) => {
+          const matchesTag = activeTag === 'ALL' || (b.tags || []).includes(activeTag);
+          const matchesShelf = activeShelf === 'ALL SHELVES' || b.shelf === activeShelf;
+          if (!matchesTag || !matchesShelf) return false;
+          if (!q) return true;
+          const haystack = [
+            b.title,
+            b.author,
+            b.shelf,
+            b.slot,
+            b.notes || '',
+            b.description || '',
+            b.loanedTo || '',
+            ...(b.tags || [])
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      // =====================================================================
+      // RENDER: STATS & FILTER PILLS
+      // =====================================================================
+      function renderStats() {
+        const total = books.length;
+        const readCount = books.filter((b) => b.status === 'READ').length;
+        const shelfCount = new Set(books.map((b) => b.shelf)).size;
+        statsEl.textContent = `${total} BOOKS · ${readCount} READ · ${shelfCount} SHELVES`;
+      }
+
+      function renderTagFilters() {
+        const tags = getAllTags();
+        tagFiltersEl.innerHTML = '';
+        tags.forEach((tag) => {
+          const isActive = tag === activeTag;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = tag;
+          btn.className = isActive
+            ? 'font-mono-ui text-[10px] sm:text-[11px] tracking-[0.12em] uppercase px-3.5 py-1.5 rounded-full bg-[#f2ece1] text-[#111] font-medium border border-[#f2ece1] transition-all cursor-pointer'
+            : 'font-mono-ui text-[10px] sm:text-[11px] tracking-[0.12em] uppercase px-3.5 py-1.5 rounded-full bg-[#131210] text-[#b4aca1] border border-[#2c2824] hover:border-[#635c53] hover:text-[#f2ece1] transition-all cursor-pointer';
+          btn.addEventListener('click', () => {
+            activeTag = tag;
+            surpriseBookId = null;
+            renderAll();
+          });
+          tagFiltersEl.appendChild(btn);
+        });
+      }
+
+      function renderShelfFilters() {
+        shelfFiltersEl.innerHTML = '';
+        SHELVES.forEach((shelf) => {
+          const isActive = shelf === activeShelf;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = shelf;
+          btn.className = isActive
+            ? 'font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3 py-1 rounded-full bg-[#2a2621] text-[#f2ece1] border border-[#5f574d] transition-all cursor-pointer'
+            : 'font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3 py-1 rounded-full bg-transparent text-[#7f786e] border border-[#25221f] hover:border-[#4b453e] hover:text-[#cfc8be] transition-all cursor-pointer';
+          btn.addEventListener('click', () => {
+            activeShelf = shelf;
+            surpriseBookId = null;
+            renderAll();
+          });
+          shelfFiltersEl.appendChild(btn);
+        });
+      }
+
+      // =====================================================================
+      // RENDER: INTERACTIVE 3D BOOKSHELF
+      // =====================================================================
+      function renderBookshelf() {
+        const filtered = getFilteredBooks();
+        const isFiltered = activeTag !== 'ALL' || activeShelf !== 'ALL SHELVES' || searchQuery.trim() !== '';
+
+        if (isFiltered) {
+          filterCountText.textContent = `${filtered.length} ${filtered.length === 1 ? 'BOOK' : 'BOOKS'} MATCHING FILTER`;
+        } else {
+          filterCountText.textContent = '';
+        }
+
+        bookshelfEl.innerHTML = '';
+
+        if (filtered.length === 0) {
+          bookshelfEl.innerHTML = `
+            <div class="w-full py-20 text-center">
+              <p class="font-serif-editorial italic text-2xl text-[#9b9388]">No books found on this shelf.</p>
+              <button id="btn-reset-filters" type="button" class="mt-4 font-mono-ui text-[11px] tracking-[0.12em] uppercase px-4 py-2 rounded-full border border-[#3d3832] text-[#e5ded3] hover:bg-[#f2ece1] hover:text-[#111] transition-colors cursor-pointer">
+                RESET FILTERS
+              </button>
+            </div>
+          `;
+          const resetBtn = document.getElementById('btn-reset-filters');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              activeTag = 'ALL';
+              activeShelf = 'ALL SHELVES';
+              searchQuery = '';
+              searchInput.value = '';
+              clearSearchBtn.classList.add('hidden');
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        filtered.forEach((book) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'book-spine-wrap';
+          wrap.dataset.bookId = book.id;
+
+          // "this one!" hand-drawn annotation above the Surprise Me book
+          if (surpriseBookId === book.id) {
+            const surpriseLabel = document.createElement('div');
+            surpriseLabel.className = 'surprise-tag absolute top-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none z-40 whitespace-nowrap';
+            surpriseLabel.innerHTML = `
+              <span class="font-hand text-sm sm:text-base text-[#f7f3eb] leading-none">this one!</span>
+              <svg class="w-6 h-6 text-[#f2ece1] mt-0.5" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 3 C 12 10, 12 18, 16 26" />
+                <path d="M11 21 L 16 27 L 21 21" />
+              </svg>
+            `;
+            wrap.appendChild(surpriseLabel);
+          }
+
+          const spine = document.createElement('button');
+          spine.type = 'button';
+          spine.className = `book-spine ${selectedBookId === book.id ? 'is-active' : ''}`;
+          spine.style.height = `${book.height || 235}px`;
+          spine.style.width = `${book.width || 44}px`;
+          spine.style.backgroundColor = book.color || '#32373d';
+          spine.style.color = book.textColor || '#f2ece1';
+          spine.setAttribute('aria-label', `${book.title} by ${book.author}`);
+
+          const titleFontClass = book.fontStyle === 'serif'
+            ? 'font-playfair font-semibold text-[13px]'
+            : 'font-sans font-semibold text-[11.5px] uppercase tracking-wide';
+
+          // Status indicator dot at top of spine
+          let statusDot = '';
+          if (book.status === 'READ') {
+            statusDot = `<span title="Read" class="w-1.5 h-1.5 rounded-full opacity-80" style="background-color: ${book.accentColor || '#f2ece1'}"></span>`;
+          } else if (book.status === 'READING') {
+            statusDot = `<span title="Currently Reading" class="w-2 h-2 rounded-full ring-2 ring-current opacity-95" style="background-color: ${book.accentColor || '#f2ece1'}"></span>`;
+          } else {
+            statusDot = `<span class="w-1.5 h-1.5 opacity-0"></span>`;
+          }
+
+          spine.innerHTML = `
+            <div class="w-full flex flex-col items-center gap-1.5">
+              ${statusDot}
+              <div class="spine-band" style="background-color: ${book.textColor || '#f2ece1'}"></div>
+            </div>
+            <span class="spine-title ${titleFontClass}">${escapeHtml(book.title)}</span>
+            <div class="w-full flex flex-col items-center gap-1">
+              <div class="spine-band" style="background-color: ${book.textColor || '#f2ece1'}"></div>
+              <span class="font-mono-ui text-[8.5px] tracking-wider opacity-75">${escapeHtml(book.slot || 'A1')}</span>
+            </div>
+          `;
+
+          // Hover updates caption below shelf
+          spine.addEventListener('mouseenter', () => {
+            shelfCaptionEl.innerHTML = `
+              <p class="font-serif-editorial italic text-2xl sm:text-[26px] text-[#f5efe6] leading-tight">
+                ${escapeHtml(book.title)}
+                <span class="font-mono-ui not-italic text-[11px] tracking-[0.12em] uppercase text-[#9b9286] ml-2">
+                  — ${escapeHtml(book.author)}
+                </span>
+              </p>
+            `;
+          });
+
+          spine.addEventListener('mouseleave', () => {
+            resetShelfCaption();
+          });
+
+          spine.addEventListener('click', () => {
+            surpriseBookId = null;
+            openBookDetail(book.id, true);
+          });
+
+          wrap.appendChild(spine);
+          bookshelfEl.appendChild(wrap);
+        });
+      }
+
+      function resetShelfCaption() {
+        shelfCaptionEl.innerHTML = `
+          <p class="font-mono-ui text-[10px] sm:text-[11px] tracking-[0.14em] uppercase text-[#746d64]">
+            HOVER A BOOK TO SEE ITS NAME · CLICK TO OPEN · FILTER BY TAG OR SHELF
+          </p>
+        `;
+      }
+
+      // =====================================================================
+      // RENDER: BOOK DETAIL PANEL (DARK DESK MAT)
+      // =====================================================================
+      function openBookDetail(bookId, scrollToMat = false) {
+        const book = books.find((b) => b.id === bookId);
+        if (!book) return;
+
+        selectedBookId = book.id;
+        renderBookshelf();
+
+        // Update URL hash cleanly
+        try {
+          history.replaceState(null, '', `#${book.id}`);
+        } catch (e) {
+          // Ignore in restricted iframe contexts
+        }
+
+        // Render 3D Cover Art
+        renderBookCover(book);
+
+        // Metadata line
+        detailMeta.textContent = `SHELF: ${book.shelf} · SLOT ${book.slot} · ${book.format || 'HARDCOVER'} · ${book.pages || 300} PAGES · ${book.year || '—'}`;
+        detailTitle.textContent = book.title;
+        detailAuthor.textContent = `BY ${book.author}`;
+        detailDescription.textContent = book.description || 'No description added yet.';
+
+        // Notes
+        detailNotesEditor.classList.add('hidden');
+        detailNotesView.classList.remove('hidden');
+        detailNotesView.textContent = book.notes
+          ? `“${book.notes}”`
+          : 'No personal notes yet. Click “Edit Note” to jot down a thought or favorite quote.';
+
+        // Badges: Shelf Location + Clickable Tags + Loaned-To
+        detailBadges.innerHTML = '';
+
+        // Prominent Shelf Badge
+        const shelfBadge = document.createElement('button');
+        shelfBadge.type = 'button';
+        shelfBadge.className = 'inline-flex items-center gap-1.5 font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3 py-1.5 rounded-full bg-[#24211c] border border-[#4a433a] text-[#f2ece1] hover:border-[#f2ece1] transition-colors cursor-pointer';
+        shelfBadge.innerHTML = `
+          <svg class="w-3 h-3 text-[#c9b89c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          SHELF: ${escapeHtml(book.shelf)}
+        `;
+        shelfBadge.addEventListener('click', () => {
+          activeShelf = book.shelf;
+          renderAll();
+          showToast(`FILTERED BY SHELF: ${book.shelf}`);
+        });
+        detailBadges.appendChild(shelfBadge);
+
+        // Clickable Tag Pills
+        (book.tags || []).forEach((tag) => {
+          const tagBtn = document.createElement('button');
+          tagBtn.type = 'button';
+          tagBtn.className = 'font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3 py-1.5 rounded-full bg-[#181715] border border-[#312d28] text-[#bfb7ac] hover:border-[#f2ece1] hover:text-[#f2ece1] transition-colors cursor-pointer';
+          tagBtn.textContent = `# ${tag}`;
+          tagBtn.addEventListener('click', () => {
+            activeTag = tag;
+            renderAll();
+            showToast(`FILTERED BY TAG: ${tag}`);
+          });
+          detailBadges.appendChild(tagBtn);
+        });
+
+        // Loaned-To Badge (if lent out)
+        if (book.loanedTo && book.loanedTo.trim()) {
+          const loanBadge = document.createElement('span');
+          loanBadge.className = 'inline-flex items-center gap-1.5 font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3 py-1.5 rounded-full bg-[#2e1e18] border border-[#6e3f2d] text-[#f2c4b0]';
+          loanBadge.textContent = `↗ LENT TO: ${book.loanedTo.toUpperCase()}`;
+          detailBadges.appendChild(loanBadge);
+        }
+
+        // Reading Status Pills
+        updateStatusPills(book.status);
+
+        // Show Detail Section with fresh animation
+        detailSection.classList.remove('hidden');
+        detailMat.classList.remove('animate-mat');
+        void detailMat.offsetWidth; // trigger reflow
+        detailMat.classList.add('animate-mat');
+
+        if (scrollToMat) {
+          setTimeout(() => {
+            detailSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 80);
+        }
+      }
+
+      function renderBookCover(book) {
+        const bg = book.color || '#32373d';
+        const fg = book.textColor || '#f2ece1';
+        const accent = book.accentColor || '#d4c8b4';
+
+        // Minimalist geometric editorial artwork SVG based on coverStyle
+        let artSvg = '';
+        if (book.coverStyle === 'rings') {
+          artSvg = `
+            <svg class="w-full h-20 opacity-30" viewBox="0 0 160 80" fill="none" stroke="${accent}" stroke-width="1.2">
+              <circle cx="80" cy="40" r="34" />
+              <circle cx="80" cy="40" r="22" />
+              <circle cx="80" cy="40" r="10" />
+              <line x1="20" y1="40" x2="140" y2="40" stroke-dasharray="3 3" />
+            </svg>
+          `;
+        } else if (book.coverStyle === 'arch') {
+          artSvg = `
+            <svg class="w-full h-20 opacity-30" viewBox="0 0 160 80" fill="none" stroke="${accent}" stroke-width="1.2">
+              <path d="M35 76 L35 38 A45 45 0 0 1 125 38 L125 76" />
+              <path d="M52 76 L52 42 A28 28 0 0 1 108 42 L108 76" />
+              <line x1="20" y1="76" x2="140" y2="76" />
+            </svg>
+          `;
+        } else if (book.coverStyle === 'grid') {
+          artSvg = `
+            <svg class="w-full h-20 opacity-30" viewBox="0 0 160 80" fill="none" stroke="${accent}" stroke-width="1.1">
+              <rect x="34" y="10" width="92" height="60" />
+              <line x1="65" y1="10" x2="65" y2="70" />
+              <line x1="95" y1="10" x2="95" y2="70" />
+              <line x1="34" y1="40" x2="126" y2="40" />
+            </svg>
+          `;
+        } else {
+          artSvg = `
+            <svg class="w-full h-20 opacity-30" viewBox="0 0 160 80" fill="none" stroke="${accent}" stroke-width="1.2">
+              <polygon points="80,8 124,70 36,70" />
+              <circle cx="80" cy="48" r="12" />
+            </svg>
+          `;
+        }
+
+        detailCoverContainer.style.backgroundColor = bg;
+        detailCoverContainer.style.color = fg;
+        detailCoverContainer.innerHTML = `
+          <div class="book-cover-crease"></div>
+          <div class="book-cover-pages"></div>
+          <div class="relative z-20 h-full w-full p-6 pl-8 flex flex-col justify-between text-center">
+            <div class="font-mono-ui text-[9px] tracking-[0.18em] uppercase opacity-75">
+              ${escapeHtml(book.publisher || 'PERSONAL EDITION')} · ${escapeHtml(String(book.year || ''))}
+            </div>
+            <div class="my-auto flex flex-col items-center gap-3">
+              <h3 class="font-serif-editorial italic text-2xl sm:text-[28px] leading-[1.08] px-1">
+                ${escapeHtml(book.title)}
+              </h3>
+              ${artSvg}
+            </div>
+            <div class="pt-2 border-t border-current/20 font-mono-ui text-[9.5px] tracking-[0.15em] uppercase opacity-85">
+              ${escapeHtml(book.author)}
+            </div>
+          </div>
+        `;
+      }
+
+      function updateStatusPills(currentStatus) {
+        const pills = document.querySelectorAll('.status-pill');
+        pills.forEach((pill) => {
+          const isMatch = pill.dataset.status === currentStatus;
+          if (isMatch) {
+            pill.className = 'status-pill font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3.5 py-1.5 rounded-full bg-[#f2ece1] text-[#111] font-medium transition-all cursor-pointer';
+          } else {
+            pill.className = 'status-pill font-mono-ui text-[10px] tracking-[0.12em] uppercase px-3.5 py-1.5 rounded-full text-[#8f877d] hover:text-[#f2ece1] transition-all cursor-pointer';
+          }
+        });
+      }
+
+      function closeBookDetail() {
+        selectedBookId = null;
+        surpriseBookId = null;
+        detailSection.classList.add('hidden');
+        renderBookshelf();
+        try {
+          history.replaceState(null, '', window.location.pathname);
+        } catch (e) {}
+      }
+
+      // =====================================================================
+      // STEP PREVIOUS / NEXT & SURPRISE ME
+      // =====================================================================
+      function stepBook(direction) {
+        const filtered = getFilteredBooks();
+        if (filtered.length === 0) return;
+        const idx = filtered.findIndex((b) => b.id === selectedBookId);
+        const nextIdx = idx === -1
+          ? 0
+          : (idx + direction + filtered.length) % filtered.length;
+        const target = filtered[nextIdx];
+        surpriseBookId = null;
+        openBookDetail(target.id, false);
+        scrollSpineIntoView(target.id);
+      }
+
+      function triggerSurpriseMe() {
+        const filtered = getFilteredBooks();
+        if (filtered.length === 0) {
+          showToast('NO BOOKS IN CURRENT FILTER');
+          return;
+        }
+        let pool = filtered;
+        if (filtered.length > 1 && selectedBookId) {
+          pool = filtered.filter((b) => b.id !== selectedBookId);
+        }
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        surpriseBookId = pick.id;
+        openBookDetail(pick.id, true);
+        scrollSpineIntoView(pick.id);
+      }
+
+      function scrollSpineIntoView(bookId) {
+        const el = bookshelfEl.querySelector(`[data-book-id="${CSS.escape(bookId)}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      }
+
+      // =====================================================================
+      // ADD BOOK MODAL
+      // =====================================================================
+      function renderColorSwatches() {
+        colorSwatchesEl.innerHTML = '';
+        BINDING_PALETTE.forEach((swatch, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = swatch.name;
+          btn.dataset.color = swatch.bg;
+          btn.style.backgroundColor = swatch.bg;
+          btn.className = `w-7 h-7 rounded-full border-2 transition-transform cursor-pointer ${
+            idx === 0 ? 'border-[#f2ece1] scale-110' : 'border-transparent hover:scale-110'
+          }`;
+          btn.addEventListener('click', () => {
+            selectedColorInput.value = swatch.bg;
+            Array.from(colorSwatchesEl.children).forEach((c) => {
+              c.classList.remove('border-[#f2ece1]', 'scale-110');
+              c.classList.add('border-transparent');
+            });
+            btn.classList.remove('border-transparent');
+            btn.classList.add('border-[#f2ece1]', 'scale-110');
+          });
+          colorSwatchesEl.appendChild(btn);
+        });
+      }
+
+      function openAddModal() {
+        addModal.classList.remove('hidden');
+        addModal.classList.add('flex');
+      }
+
+      function closeAddModal() {
+        addModal.classList.add('hidden');
+        addModal.classList.remove('flex');
+      }
+
+      // =====================================================================
+      // UTILITY
+      // =====================================================================
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function slugify(text) {
+        return text
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '') + '-' + Math.floor(Math.random() * 900 + 100);
+      }
+
+      function copyCurrentBookLink() {
+        if (!selectedBookId) return;
+        const url = `${window.location.origin}${window.location.pathname}#${selectedBookId}`;
+        const textarea = document.createElement('textarea');
+        textarea.value = url;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          const orig = btnCopyLink.textContent;
+          btnCopyLink.textContent = 'COPIED!';
+          showToast('LINK COPIED TO CLIPBOARD');
+          setTimeout(() => {
+            btnCopyLink.textContent = orig;
+          }, 1800);
+        } catch (err) {
+          showToast('COULD NOT COPY LINK');
+        }
+        document.body.removeChild(textarea);
+      }
+
+      // =====================================================================
+      // EVENT LISTENERS
+      // =====================================================================
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', searchQuery.trim() === '');
+        renderBookshelf();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderBookshelf();
+      });
+
+      // Horizontal scroll buttons & mouse wheel support
+      document.getElementById('scroll-left').addEventListener('click', () => {
+        bookshelfEl.scrollBy({ left: -320, behavior: 'smooth' });
+      });
+
+      document.getElementById('scroll-right').addEventListener('click', () => {
+        bookshelfEl.scrollBy({ left: 320, behavior: 'smooth' });
+      });
+
+      bookshelfEl.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          bookshelfEl.scrollLeft += e.deltaY;
+        }
+      }, { passive: false });
+
+      btnSurprise.addEventListener('click', triggerSurpriseMe);
+      btnAddBook.addEventListener('click', openAddModal);
+      document.getElementById('btn-close-modal').addEventListener('click', closeAddModal);
+      document.getElementById('btn-cancel-modal').addEventListener('click', closeAddModal);
+
+      addModal.addEventListener('click', (e) => {
+        if (e.target === addModal) closeAddModal();
+      });
+
+      btnPrevBook.addEventListener('click', () => stepBook(-1));
+      btnNextBook.addEventListener('click', () => stepBook(1));
+      btnCopyLink.addEventListener('click', copyCurrentBookLink);
+      btnShelveIt.addEventListener('click', closeBookDetail);
+
+      // Reading status toggle
+      document.querySelectorAll('.status-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          if (!selectedBookId) return;
+          const book = books.find((b) => b.id === selectedBookId);
+          if (!book) return;
+          book.status = pill.dataset.status;
+          saveBooks();
+          updateStatusPills(book.status);
+          renderStats();
+          renderBookshelf();
+          showToast(`MARKED AS ${book.status}`);
+        });
+      });
+
+      // Inline Note Editing
+      btnEditNote.addEventListener('click', () => {
+        const book = books.find((b) => b.id === selectedBookId);
+        if (!book) return;
+        detailNotesInput.value = book.notes || '';
+        detailNotesView.classList.add('hidden');
+        detailNotesEditor.classList.remove('hidden');
+        detailNotesInput.focus();
+      });
+
+      btnCancelNote.addEventListener('click', () => {
+        detailNotesEditor.classList.add('hidden');
+        detailNotesView.classList.remove('hidden');
+      });
+
+      btnSaveNote.addEventListener('click', () => {
+        const book = books.find((b) => b.id === selectedBookId);
+        if (!book) return;
+        book.notes = detailNotesInput.value.trim();
+        saveBooks();
+        detailNotesView.textContent = book.notes
+          ? `“${book.notes}”`
+          : 'No personal notes yet. Click “Edit Note” to jot down a thought or favorite quote.';
+        detailNotesEditor.classList.add('hidden');
+        detailNotesView.classList.remove('hidden');
+        showToast('NOTE SAVED');
+      });
+
+      // Add Book Form Submission
+      addBookForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(addBookForm);
+        const title = String(fd.get('title') || '').trim();
+        const author = String(fd.get('author') || '').trim();
+        if (!title || !author) return;
+
+        const shelf = String(fd.get('shelf') || 'STUDY TOP');
+        const status = String(fd.get('status') || 'UNREAD');
+        const pages = Math.max(40, parseInt(String(fd.get('pages') || '280'), 10) || 280);
+        const rawTags = String(fd.get('tags') || '');
+        const tags = rawTags
+          .split(',')
+          .map((t) => t.trim().toUpperCase())
+          .filter(Boolean);
+        if (tags.length === 0) tags.push('FICTION');
+
+        const colorHex = String(fd.get('color') || '#b83228');
+        const swatch = BINDING_PALETTE.find((s) => s.bg === colorHex) || BINDING_PALETTE[0];
+
+        const shelfPrefixMap = {
+          'STUDY TOP': 'A',
+          'STUDY MIDDLE': 'B',
+          'LIVING ROOM': 'C',
+          'BEDSIDE': 'D'
+        };
+        const prefix = shelfPrefixMap[shelf] || 'A';
+        const shelfCount = books.filter((b) => b.shelf === shelf).length + 1;
+        const slot = `${prefix}-${String(shelfCount).padStart(2, '0')}`;
+
+        // Proportional height & width
+        const height = Math.min(265, Math.max(205, Math.round(205 + (pages / 700) * 58)));
+        const width = Math.min(56, Math.max(36, Math.round(36 + (pages / 700) * 18)));
+        const styles = ['rings', 'arch', 'grid', 'split'];
+
+        const newBook = {
+          id: slugify(title),
+          title,
+          author,
+          shelf,
+          slot,
+          format: 'HARDCOVER',
+          pages,
+          year: new Date().getFullYear(),
+          publisher: 'Personal Library',
+          tags,
+          status,
+          color: swatch.bg,
+          textColor: swatch.text,
+          accentColor: swatch.accent,
+          height,
+          width,
+          fontStyle: Math.random() > 0.5 ? 'serif' : 'sans',
+          coverStyle: styles[Math.floor(Math.random() * styles.length)],
+          loanedTo: String(fd.get('loanedTo') || '').trim(),
+          description: String(fd.get('description') || '').trim() || 'Added to my personal library.',
+          notes: String(fd.get('notes') || '').trim()
+        };
+
+        books.unshift(newBook);
+        saveBooks();
+        addBookForm.reset();
+        closeAddModal();
+
+        // Reset filters if needed so the new book is visible
+        activeTag = 'ALL';
+        activeShelf = 'ALL SHELVES';
+        searchQuery = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+
+        renderAll();
+        openBookDetail(newBook.id, true);
+        scrollSpineIntoView(newBook.id);
+        showToast(`ADDED “${newBook.title.toUpperCase()}”`);
+      });
+
+      // Keyboard navigation (Escape closes modal or shelves book)
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!addModal.classList.contains('hidden')) {
+            closeAddModal();
+          } else if (selectedBookId) {
+            closeBookDetail();
+          }
+        }
+      });
+
+      // =====================================================================
+      // INITIALIZE
+      // =====================================================================
+      function renderAll() {
+        renderStats();
+        renderTagFilters();
+        renderShelfFilters();
+        renderBookshelf();
+      }
+
+      renderColorSwatches();
+      renderAll();
+
+      // Check URL hash on load to deep-link directly to a book
+      const initialHash = window.location.hash.replace('#', '');
+      if (initialHash && books.some((b) => b.id === initialHash)) {
+        openBookDetail(initialHash, false);
+        setTimeout(() => scrollSpineIntoView(initialHash), 150);
+      }
+    })();
+  </script>
+</body>
+</html>
