@@ -1,1 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKETCHBOOKS / ARCHIVE — Tactile Digital Sketchbook Shelf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            studio: {
+              bg: '#F6F3EC',
+              surface: '#FCFBF7',
+              ink: '#1C1B18',
+              muted: '#6E6A61',
+              border: '#DFD9CE',
+              accent: '#B44C32',
+            }
+          },
+          fontFamily: {
+            serif: ['"Instrument Serif"', '"Playfair Display"', 'Georgia', 'serif'],
+            display: ['"Playfair Display"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+            sans: ['"Inter"', 'sans-serif'],
+            hand: ['"Caveat"', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg-studio: #F6F3EC;
+      --paper-ivory: #FCFBF7;
+      --ink-charcoal: #1C1B18;
+    }
 
+    body {
+      background-color: var(--bg-studio);
+      color: var(--ink-charcoal);
+      font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(rgba(28, 27, 24, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(28, 27, 24, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+      overflow-x: hidden;
+    }
+
+    /* Subtle paper grain overlay */
+    .paper-grain {
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.035'/%3E%3C/svg%3E");
+    }
+
+    /* 3D Sketchbook Cover Card Styling */
+    .book-stage {
+      perspective: 1400px;
+    }
+
+    .sketchbook-volume {
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow:
+        0 14px 24px -10px rgba(28, 27, 24, 0.25),
+        0 4px 8px -2px rgba(28, 27, 24, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .sketchbook-volume:hover {
+      transform: translateY(-10px) rotateY(-8deg) rotateX(2deg);
+      box-shadow:
+        16px 26px 36px -12px rgba(28, 27, 24, 0.34),
+        0 8px 16px -4px rgba(28, 27, 24, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    /* Spine groove & cloth texture */
+    .book-spine-groove {
+      background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.16) 0%,
+        rgba(0, 0, 0, 0.28) 28%,
+        rgba(255, 255, 255, 0.12) 48%,
+        rgba(0, 0, 0, 0.18) 78%,
+        rgba(255, 255, 255, 0.06) 100%
+      );
+    }
+
+    /* Realistic stacked paper edges on the right side of closed book */
+    .book-page-edges {
+      background: repeating-linear-gradient(
+        90deg,
+        #F4EFE4 0px,
+        #F4EFE4 1.5px,
+        #DDD5C5 1.5px,
+        #DDD5C5 3px
+      );
+      box-shadow: inset 2px 0 4px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Elastic closure band */
+    .elastic-band {
+      background: linear-gradient(90deg, rgba(0,0,0,0.22), rgba(255,255,255,0.08) 45%, rgba(0,0,0,0.28));
+      box-shadow: -2px 0 5px rgba(0, 0, 0, 0.28), 1px 0 2px rgba(255, 255, 255, 0.12);
+    }
+
+    /* Wooden/Studio shelf ledge under books */
+    .shelf-ledge {
+      background: linear-gradient(180deg, #E8E1D3 0%, #DCD3C1 65%, #C9BFA9 100%);
+      box-shadow: 0 10px 20px -8px rgba(28, 27, 24, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* Open Sketchbook Spread Mechanics */
+    .spread-perspective {
+      perspective: 2400px;
+    }
+
+    .open-book-shell {
+      background-color: #FCFBF7;
+      box-shadow:
+        0 28px 60px -15px rgba(28, 27, 24, 0.26),
+        0 10px 24px -8px rgba(28, 27, 24, 0.12),
+        0 0 0 1px rgba(28, 27, 24, 0.1);
+    }
+
+    /* Central bound gutter shadow */
+    .gutter-shadow-left {
+      background: linear-gradient(90deg, transparent 78%, rgba(28, 27, 24, 0.04) 92%, rgba(28, 27, 24, 0.14) 100%);
+    }
+    .gutter-shadow-right {
+      background: linear-gradient(270deg, transparent 78%, rgba(28, 27, 24, 0.04) 92%, rgba(28, 27, 24, 0.14) 100%);
+    }
+
+    /* Page stack edges on left and right of open spread */
+    .page-stack-left {
+      background: repeating-linear-gradient(
+        90deg,
+        #EAE4D7 0px,
+        #FCFBF7 1.5px,
+        #DFD7C8 3px
+      );
+      border-right: 1px solid rgba(28, 27, 24, 0.12);
+    }
+
+    .page-stack-right {
+      background: repeating-linear-gradient(
+        90deg,
+        #DFD7C8 0px,
+        #FCFBF7 1.5px,
+        #EAE4D7 3px
+      );
+      border-left: 1px solid rgba(28, 27, 24, 0.12);
+    }
+
+    /* 3D Page Flip Animation Overlay */
+    .flip-leaf {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 50%;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .flip-leaf.flip-next {
+      right: 0;
+      transform-origin: left center;
+      animation: pageFlipNext 0.58s cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+    }
+
+    .flip-leaf.flip-prev {
+      left: 0;
+      transform-origin: right center;
+      animation: pageFlipPrev 0.58s cubic-bezier(0.32, 0.04, 0.22, 1) forwards;
+    }
+
+    @keyframes pageFlipNext {
+      0% {
+        transform: rotateY(0deg);
+        box-shadow: -8px 0 24px rgba(28, 27, 24, 0.12);
+      }
+      50% {
+        transform: rotateY(-90deg);
+        box-shadow: -24px 0 42px rgba(28, 27, 24, 0.24);
+      }
+      100% {
+        transform: rotateY(-180deg);
+        box-shadow: 8px 0 24px rgba(28, 27, 24, 0.06);
+      }
+    }
+
+    @keyframes pageFlipPrev {
+      0% {
+        transform: rotateY(0deg);
+        box-shadow: 8px 0 24px rgba(28, 27, 24, 0.12);
+      }
+      50% {
+        transform: rotateY(90deg);
+        box-shadow: 24px 0 42px rgba(28, 27, 24, 0.24);
+      }
+      100% {
+        transform: rotateY(180deg);
+        box-shadow: -8px 0 24px rgba(28, 27, 24, 0.06);
+      }
+    }
+
+    /* Artwork paper blend so scanned/uploaded drawings sit organically on ivory page */
+    .artwork-blend {
+      mix-blend-mode: multiply;
+    }
+
+    /* Custom scrollbar for thumbnail strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle entrance fade */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-fade-up {
+      animation: fadeSlideUp 0.4s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#B44C32] selection:text-white">
+
+  <!-- Top Editorial Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-[#F6F3EC]/90 backdrop-blur-md border-b border-[#DFD9CE]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand / Archive Title -->
+      <button onclick="navigateToShelf()" class="group flex items-center gap-3 text-left focus:outline-none">
+        <span class="w-3 h-3 rounded-full bg-[#B44C32] inline-block transition-transform group-hover:scale-125"></span>
+        <span class="font-mono text-xs sm:text-sm tracking-[0.18em] font-medium uppercase text-[#1C1B18]">
+          SKETCHBOOKS <span class="text-[#6E6A61] mx-1">/</span> ARCHIVE
+        </span>
+      </button>
+
+      <!-- Navigation Links & Actions -->
+      <nav class="flex items-center gap-2 sm:gap-6">
+        <button id="nav-shelf-btn" onclick="navigateToShelf()" class="font-mono text-xs uppercase tracking-wider px-2.5 py-1.5 rounded-md transition-colors text-[#1C1B18] font-medium underline underline-offset-4 decoration-[#B44C32] decoration-2">
+          Shelf
+        </button>
+        <button onclick="openAboutModal()" class="font-mono text-xs uppercase tracking-wider px-2.5 py-1.5 rounded-md text-[#6E6A61] hover:text-[#1C1B18] transition-colors">
+          About & Backup
+        </button>
+        <button onclick="openAddDrawingModal()" class="inline-flex items-center gap-1.5 bg-[#1C1B18] hover:bg-[#B44C32] text-[#FCFBF7] font-mono text-xs uppercase tracking-wider px-3.5 py-2 rounded-lg shadow-sm transition-all active:scale-95">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+          <span>Add Drawing</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
+
+    <!-- ========================================== -->
+    <!-- VIEW 1: THE SKETCHBOOK SHELF (LANDING)     -->
+    <!-- ========================================== -->
+    <section id="view-shelf" class="animate-fade-up">
+      <!-- Editorial Hero Header -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-[#DFD9CE]">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#6E6A61] mb-3">
+            <span>STUDIO ARCHIVE</span>
+            <span>•</span>
+            <span id="archive-stats-label">3 VOLUMES / 10 DRAWINGS</span>
+          </div>
+          <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-[#1C1B18] leading-[1.08]">
+            My Sketchbooks
+          </h1>
+          <p class="mt-3 text-base sm:text-lg text-[#57534A] leading-relaxed max-w-xl">
+            Collected drawings, ink studies, and visual notes across bound volumes. Select any sketchbook off the shelf to flip through its pages.
+          </p>
+        </div>
+
+        <!-- Year / Volume Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2" id="shelf-filters">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+
+      <!-- Sketchbook Shelf Grid -->
+      <div class="mt-10 sm:mt-14">
+        <div id="books-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-14 px-2 sm:px-6">
+          <!-- Sketchbook volumes rendered here -->
+        </div>
+
+        <!-- Studio Shelf Baseboard -->
+        <div class="mt-6 h-4 rounded-full shelf-ledge border border-[#CFC6B4] hidden sm:block"></div>
+      </div>
+
+      <!-- Empty State if filter has no volumes -->
+      <div id="shelf-empty-state" class="hidden py-20 text-center">
+        <p class="font-serif text-2xl text-[#6E6A61]">No sketchbooks found in this category.</p>
+        <button onclick="setShelfFilter('ALL')" class="mt-4 font-mono text-xs uppercase tracking-wider underline text-[#1C1B18]">View All Volumes</button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- VIEW 2: INTERACTIVE OPEN SKETCHBOOK VIEWER -->
+    <!-- ========================================== -->
+    <section id="view-viewer" class="hidden animate-fade-up">
+      <!-- Top Viewer Bar: Back to Shelf + Volume Metadata + Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+        <button onclick="navigateToShelf()" class="group inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-[#1C1B18] bg-[#FCFBF7] hover:bg-[#1C1B18] hover:text-[#FCFBF7] border border-[#DFD9CE] px-3.5 py-2 rounded-lg transition-all shadow-xs">
+          <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+          <span>Back to Shelf</span>
+        </button>
+
+        <div class="flex items-center gap-3 text-center">
+          <span id="viewer-book-dot" class="w-3 h-3 rounded-full inline-block"></span>
+          <h2 id="viewer-book-title" class="font-display text-xl sm:text-2xl font-semibold text-[#1C1B18]">
+            Inktober 2026
+          </h2>
+          <span id="viewer-book-year" class="font-mono text-xs px-2 py-0.5 rounded bg-[#EAE4D7] text-[#57534A]">
+            2026
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="openAddDrawingModal(currentBookId)" class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider px-3 py-2 rounded-lg border border-[#DFD9CE] bg-[#FCFBF7] hover:border-[#1C1B18] text-[#1C1B18] transition-colors">
+            <span>+ Page</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Page Spread Sketchbook Container -->
+      <div class="spread-perspective relative mx-auto max-w-6xl">
+        <!-- Outer Hardcover Binding Frame -->
+        <div id="viewer-hardcover-frame" class="p-2 sm:p-3.5 rounded-2xl shadow-2xl transition-colors duration-300" style="background-color: #262A2E;">
+          <!-- Inner Open Paper Spread -->
+          <div class="open-book-shell paper-grain relative rounded-xl overflow-hidden flex flex-col lg:flex-row min-h-[540px] sm:min-h-[600px]">
+
+            <!-- Left Page Stack Edge (Desktop) -->
+            <div class="hidden lg:block w-3 page-stack-left shrink-0"></div>
+
+            <!-- LEFT PAGE: ARTWORK CANVAS -->
+            <div id="left-page" class="relative flex-1 lg:w-1/2 p-5 sm:p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#E6E0D4] gutter-shadow-left">
+              <!-- Top Left Page Header -->
+              <div class="flex items-center justify-between text-[11px] font-mono uppercase tracking-widest text-[#8A8479] mb-3">
+                <span id="page-plate-label">PLATE 01</span>
+                <button onclick="openLightbox()" class="inline-flex items-center gap-1.5 hover:text-[#1C1B18] transition-colors px-2 py-1 rounded hover:bg-[#F2EDE2]" title="Inspect Fullscreen">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607zM10.5 7.5v6m3-3h-6"/></svg>
+                  <span>Inspect</span>
+                </button>
+              </div>
+
+              <!-- Artwork Frame -->
+              <div onclick="openLightbox()" class="group relative flex-1 flex items-center justify-center my-2 cursor-zoom-in rounded-lg overflow-hidden bg-[#F9F7F1]/70 border border-[#EBE5D8] p-3 sm:p-5">
+                <img id="spread-artwork-img" src="" alt="Sketchbook Artwork" class="max-h-[360px] sm:max-h-[420px] w-auto max-w-full object-contain artwork-blend transition-transform duration-300 group-hover:scale-[1.02]" />
+                <div class="absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity bg-[#1C1B18]/85 text-[#FCFBF7] font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded">
+                  Click to Zoom
+                </div>
+              </div>
+
+              <!-- Bottom Left Page Footer -->
+              <div class="flex items-center justify-between pt-3 text-[11px] font-mono text-[#8A8479]">
+                <span id="spread-medium-tag" class="px-2 py-0.5 rounded bg-[#F2EDE2] text-[#57534A]">Fineliner on 180gsm</span>
+                <span id="left-page-num">p. 01</span>
+              </div>
+
+              <!-- Invisible Click Zone on Left Edge to Flip Back -->
+              <button onclick="flipPage(-1)" aria-label="Previous Page" class="hidden lg:block absolute inset-y-0 left-0 w-10 cursor-w-resize opacity-0 hover:opacity-100 bg-gradient-to-r from-[#1C1B18]/5 to-transparent transition-opacity"></button>
+            </div>
+
+            <!-- RIGHT PAGE: METADATA, NOTES & CONTROLS -->
+            <div id="right-page" class="relative flex-1 lg:w-1/2 p-5 sm:p-8 lg:p-10 flex flex-col justify-between gutter-shadow-right">
+              <div>
+                <!-- Entry Day / Date Header -->
+                <div class="flex items-center justify-between gap-2 pb-4 border-b border-[#EAE4D7]">
+                  <span id="spread-day-badge" class="font-mono text-xs uppercase tracking-[0.18em] text-[#B44C32] font-medium">
+                    ENTRY 01 / 04
+                  </span>
+                  <span id="spread-date" class="font-mono text-xs text-[#6E6A61]">
+                    Oct 01, 2026
+                  </span>
+                </div>
+
+                <!-- Drawing Title -->
+                <h3 id="spread-title" class="mt-5 font-display text-2xl sm:text-3xl font-semibold text-[#1C1B18] leading-snug">
+                  Botanical Study No. 4 — Fern Frond
+                </h3>
+
+                <!-- Medium & Dimensions Metadata Pill Row -->
+                <div class="mt-3 flex flex-wrap items-center gap-2">
+                  <span id="spread-medium-pill" class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-[#F2EDE2] text-[#4A463F] border border-[#E4DEC9]">
+                    0.3mm Sakura Micron & Sepia Wash
+                  </span>
+                </div>
+
+                <!-- Artist Handwritten-style Notes / Reflections -->
+                <div class="mt-6">
+                  <div class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8A8479] mb-2">
+                    Studio Notes & Reflections
+                  </div>
+                  <div class="relative p-4 sm:p-5 rounded-lg bg-[#F7F4EB] border border-[#EAE3D5]">
+                    <!-- Subtle ruled lines effect -->
+                    <p id="spread-notes" class="font-hand text-xl sm:text-2xl text-[#2C2A25] leading-relaxed whitespace-pre-line">
+                      Observed morning light filtering through the greenhouse glass. Focused on negative space between the pinnae and varying line weight on the shadow side.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom Controls: Edit/Delete + Page Turn Buttons -->
+              <div class="mt-8 pt-4 border-t border-[#EAE4D7] flex flex-wrap items-center justify-between gap-3">
+                <!-- Edit / Delete Controls -->
+                <div class="flex items-center gap-2">
+                  <button onclick="openEditCurrentDrawing()" class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1.5 rounded border border-[#DFD9CE] text-[#57534A] hover:text-[#1C1B18] hover:border-[#1C1B18] transition-colors">
+                    Edit
+                  </button>
+                  <button id="delete-drawing-btn" onclick="requestDeleteCurrentDrawing()" class="font-mono text-[11px] uppercase tracking-wider px-2.5 py-1.5 rounded border border-[#DFD9CE] text-[#9E3B24] hover:bg-[#9E3B24] hover:text-white hover:border-[#9E3B24] transition-colors">
+                    Delete
+                  </button>
+                </div>
+
+                <!-- Previous / Next Page Flip Buttons -->
+                <div class="flex items-center gap-2">
+                  <button id="prev-page-btn" onclick="flipPage(-1)" class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider px-3.5 py-2 rounded-lg border border-[#DFD9CE] bg-[#FCFBF7] hover:bg-[#1C1B18] hover:text-[#FCFBF7] disabled:opacity-35 disabled:pointer-events-none transition-all">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                    <span>Prev</span>
+                  </button>
+                  <span id="right-page-num" class="font-mono text-xs text-[#6E6A61] px-1.5">p. 02</span>
+                  <button id="next-page-btn" onclick="flipPage(1)" class="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider px-3.5 py-2 rounded-lg bg-[#1C1B18] text-[#FCFBF7] hover:bg-[#B44C32] disabled:opacity-35 disabled:pointer-events-none transition-all">
+                    <span>Next</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Invisible Click Zone on Right Edge to Flip Forward -->
+              <button onclick="flipPage(1)" aria-label="Next Page" class="hidden lg:block absolute inset-y-0 right-0 w-10 cursor-e-resize opacity-0 hover:opacity-100 bg-gradient-to-l from-[#1C1B18]/5 to-transparent transition-opacity"></button>
+            </div>
+
+            <!-- Right Page Stack Edge (Desktop) -->
+            <div class="hidden lg:block w-3 page-stack-right shrink-0"></div>
+
+            <!-- Dynamic 3D Page Flip Animation Leaf Container -->
+            <div id="flip-animation-layer" class="pointer-events-none"></div>
+          </div>
+        </div>
+
+        <!-- Keyboard Shortcut Hint + Page Scrubber Thumbnail Strip -->
+        <div class="mt-6 flex flex-col items-center">
+          <div id="thumbnail-strip" class="flex items-center gap-2.5 overflow-x-auto max-w-full py-2 px-3 no-scrollbar">
+            <!-- Thumbnails populated dynamically -->
+          </div>
+          <p class="mt-2 font-mono text-[11px] text-[#8A8479]">
+            Tip: Use <kbd class="px-1.5 py-0.5 bg-[#EAE4D7] rounded text-[#1C1B18]">←</kbd> <kbd class="px-1.5 py-0.5 bg-[#EAE4D7] rounded text-[#1C1B18]">→</kbd> arrow keys or click page edges to flip pages
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Editorial Footer -->
+  <footer class="border-t border-[#DFD9CE] py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-[#6E6A61]">
+      <div>SKETCHBOOKS / ARCHIVE — Stored locally in your browser</div>
+      <div class="flex items-center gap-4">
+        <button onclick="exportBackupJSON()" class="hover:text-[#1C1B18] underline underline-offset-4">Export .JSON</button>
+        <button onclick="openAboutModal()" class="hover:text-[#1C1B18] underline underline-offset-4">Manage Archive</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 1: ADD / EDIT DRAWING & CREATE SKETCHBOOK DRAWER   -->
+  <!-- ======================================================== -->
+  <div id="modal-drawing" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1C1B18]/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-[#FCFBF7] border border-[#DFD9CE] rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto animate-fade-up">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-[#F6F3EC] border-b border-[#DFD9CE] flex items-center justify-between">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#B44C32] block">ARCHIVE ENTRY</span>
+          <h3 id="modal-drawing-heading" class="font-display text-2xl font-semibold text-[#1C1B18]">Add New Drawing</h3>
+        </div>
+        <button onclick="closeAddDrawingModal()" class="p-2 rounded-lg text-[#6E6A61] hover:text-[#1C1B18] hover:bg-[#EAE4D7] transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="drawing-form" onsubmit="handleDrawingFormSubmit(event)" class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="form-editing-drawing-id" value="" />
+
+        <!-- Step 1: Artwork Upload or URL -->
+        <div>
+          <label class="block font-mono text-xs uppercase tracking-wider text-[#1C1B18] mb-2">1. Artwork Image</label>
+
+          <!-- Drag & Drop / File Picker Area -->
+          <div id="drop-zone" onclick="document.getElementById('file-input').click()" class="relative border-2 border-dashed border-[#CFC6B4] hover:border-[#B44C32] bg-[#F6F3EC]/60 rounded-xl p-5 text-center cursor-pointer transition-colors">
+            <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleFileSelect(event)" />
+            <div id="upload-placeholder" class="space-y-1.5">
+              <svg class="w-8 h-8 mx-auto text-[#6E6A61]" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+              <p class="text-sm font-medium text-[#1C1B18]">Click to upload a drawing or drag & drop</p>
+              <p class="font-mono text-[11px] text-[#6E6A61]">JPG, PNG, WEBP — Automatically optimized for sketchbook storage</p>
+            </div>
+
+            <!-- Live Image Preview -->
+            <div id="upload-preview-wrap" class="hidden flex flex-col items-center">
+              <img id="upload-preview-img" src="" alt="Preview" class="max-h-44 rounded-lg border border-[#DFD9CE] shadow-xs object-contain bg-white p-1" />
+              <span class="mt-2 font-mono text-[11px] text-[#B44C32] underline">Click to replace image</span>
+            </div>
+          </div>
+
+          <!-- Optional Image URL Input -->
+          <div class="mt-2.5 flex items-center gap-2">
+            <span class="font-mono text-[11px] text-[#6E6A61] shrink-0">OR URL:</span>
+            <input type="url" id="form-image-url" placeholder="https://example.com/my-sketch.jpg" oninput="handleImageUrlInput(this.value)" class="w-full text-xs font-mono bg-[#F6F3EC] border border-[#DFD9CE] rounded-lg px-3 py-2 focus:outline-none focus:border-[#1C1B18]" />
+          </div>
+        </div>
+
+        <!-- Step 2: Select Sketchbook Volume or Create New -->
+        <div class="p-4 rounded-xl bg-[#F6F3EC] border border-[#DFD9CE] space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="font-mono text-xs uppercase tracking-wider text-[#1C1B18]">2. Sketchbook Volume</label>
+            <button type="button" id="toggle-new-book-btn" onclick="toggleNewBookFields()" class="font-mono text-[11px] text-[#B44C32] hover:underline font-medium">
+              + Create New Sketchbook
+            </button>
+          </div>
+
+          <!-- Existing Volume Dropdown -->
+          <div id="existing-book-select-wrap">
+            <select id="form-book-select" class="w-full text-sm bg-[#FCFBF7] border border-[#DFD9CE] rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1C1B18]">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <!-- New Volume Inline Fields -->
+          <div id="new-book-fields" class="hidden space-y-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-2">
+                <label class="block font-mono text-[10px] uppercase text-[#6E6A61] mb-1">New Sketchbook Title</label>
+                <input type="text" id="new-book-title" placeholder="e.g., Kyoto Travel Notes" class="w-full text-sm bg-[#FCFBF7] border border-[#DFD9CE] rounded-lg px-3 py-2 focus:outline-none focus:border-[#1C1B18]" />
+              </div>
+              <div>
+                <label class="block font-mono text-[10px] uppercase text-[#6E6A61] mb-1">Year / Tag</label>
+                <input type="text" id="new-book-year" value="2026" placeholder="2026" class="w-full text-sm font-mono bg-[#FCFBF7] border border-[#DFD9CE] rounded-lg px-3 py-2 focus:outline-none focus:border-[#1C1B18]" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block font-mono text-[10px] uppercase text-[#6E6A61] mb-1.5">Cover Cloth Color</label>
+              <div class="flex flex-wrap items-center gap-2.5" id="cover-color-swatches">
+                <!-- Swatches rendered by JS -->
+              </div>
+              <input type="hidden" id="new-book-color" value="#24302C" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Drawing Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block font-mono text-xs uppercase tracking-wider text-[#1C1B18] mb-1">Drawing Title *</label>
+            <input type="text" id="form-title" required placeholder="e.g., Old Stone Bridge" class="w-full text-sm bg-[#F6F3EC] border border-[#DFD9CE] rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1C1B18]" />
+          </div>
+          <div>
+            <label class="block font-mono text-xs uppercase tracking-wider text-[#1C1B18] mb-1">Date</label>
+            <input type="text" id="form-date" placeholder="e.g., Dec 14, 2026" class="w-full text-sm font-mono bg-[#F6F3EC] border border-[#DFD9CE] rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1C1B18]" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-mono text-xs uppercase tracking-wider text-[#1C1B18] mb-1">Medium & Paper</label>
+          <input type="text" id="form-medium" placeholder="e.g., 2B Graphite & Fountain Pen on Cotton Paper" class="w-full text-sm bg-[#F6F3EC] border border-[#DFD9CE] rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1C1B18]" />
+        </div>
+
+        <div>
+          <label class="block font-mono text-xs uppercase tracking-wider text-[#1C1B18] mb-1">Studio Notes & Reflections</label>
+          <textarea id="form-notes" rows="3" placeholder="Write thoughts about the composition, lighting, or tools used..." class="w-full text-sm bg-[#F6F3EC] border border-[#DFD9CE] rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#1C1B18]"></textarea>
+        </div>
+
+        <!-- Form Actions -->
+        <div class="pt-3 border-t border-[#DFD9CE] flex items-center justify-end gap-3">
+          <button type="button" onclick="closeAddDrawingModal()" class="font-mono text-xs uppercase tracking-wider px-4 py-2.5 rounded-lg border border-[#DFD9CE] text-[#6E6A61] hover:text-[#1C1B18]">
+            Cancel
+          </button>
+          <button type="submit" class="font-mono text-xs uppercase tracking-wider px-5 py-2.5 rounded-lg bg-[#1C1B18] hover:bg-[#B44C32] text-[#FCFBF7] shadow-sm transition-colors">
+            Save to Sketchbook
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 2: ABOUT, BACKUP & DATA MANAGEMENT                 -->
+  <!-- ======================================================== -->
+  <div id="modal-about" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1C1B18]/60 backdrop-blur-xs p-4 overflow-y-auto">
+    <div class="bg-[#FCFBF7] border border-[#DFD9CE] rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden my-auto animate-fade-up">
+      <div class="px-6 py-4 bg-[#F6F3EC] border-b border-[#DFD9CE] flex items-center justify-between">
+        <h3 class="font-display text-2xl font-semibold text-[#1C1B18]">About & Archive Backup</h3>
+        <button onclick="closeAboutModal()" class="p-2 rounded-lg text-[#6E6A61] hover:text-[#1C1B18] hover:bg-[#EAE4D7]">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6 text-sm text-[#4A463F] leading-relaxed">
+        <p>
+          <strong class="text-[#1C1B18]">SKETCHBOOKS / ARCHIVE</strong> is a tactile digital shelf designed to preserve your ink studies, pencil sketches, and visual journals in bound volumes.
+        </p>
+        <p>
+          All uploaded drawings and notes are saved directly in your browser's <code class="font-mono text-xs bg-[#F2EDE2] px-1.5 py-0.5 rounded">localStorage</code>. Use the backup tools below to export your entire collection as a portable <code class="font-mono text-xs bg-[#F2EDE2] px-1.5 py-0.5 rounded">.json</code> file or restore an existing archive.
+        </p>
+
+        <!-- Storage Usage Meter -->
+        <div class="p-4 rounded-xl bg-[#F6F3EC] border border-[#DFD9CE]">
+          <div class="flex items-center justify-between font-mono text-xs mb-2">
+            <span class="text-[#1C1B18] font-medium">LOCAL ARCHIVE STORAGE</span>
+            <span id="storage-usage-text" class="text-[#6E6A61]">0.2 MB used</span>
+          </div>
+          <div class="w-full h-2 bg-[#DFD9CE] rounded-full overflow-hidden">
+            <div id="storage-usage-bar" class="h-full bg-[#B44C32] rounded-full transition-all" style="width: 8%;"></div>
+          </div>
+        </div>
+
+        <!-- Export / Import Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="exportBackupJSON()" class="flex items-center justify-center gap-2 font-mono text-xs uppercase tracking-wider px-4 py-3 rounded-xl bg-[#1C1B18] hover:bg-[#B44C32] text-[#FCFBF7] transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></svg>
+            <span>Export Backup (.json)</span>
+          </button>
+
+          <label class="flex items-center justify-center gap-2 font-mono text-xs uppercase tracking-wider px-4 py-3 rounded-xl border border-[#1C1B18] text-[#1C1B18] hover:bg-[#F2EDE2] cursor-pointer transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+            <span>Import Backup</span>
+            <input type="file" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+          </label>
+        </div>
+
+        <!-- Reset to Sample Sketchbooks -->
+        <div class="pt-4 border-t border-[#DFD9CE] flex items-center justify-between">
+          <span class="font-mono text-xs text-[#6E6A61]">Restore original sample books?</span>
+          <button id="reset-samples-btn" onclick="handleResetSamples()" class="font-mono text-xs uppercase tracking-wider text-[#9E3B24] hover:underline">
+            Reset Default Samples
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- MODAL 3: FULLSCREEN ARTWORK LIGHTBOX                     -->
+  <!-- ======================================================== -->
+  <div id="modal-lightbox" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#1C1B18]/92 backdrop-blur-sm p-4 sm:p-8 cursor-zoom-out">
+    <button onclick="closeLightbox()" class="fixed top-5 right-5 z-10 p-2.5 rounded-full bg-[#FCFBF7]/15 hover:bg-[#FCFBF7]/30 text-white transition-colors">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+    <div onclick="event.stopPropagation()" class="max-w-4xl max-h-[90vh] flex flex-col items-center cursor-default">
+      <div class="bg-[#FCFBF7] p-3 sm:p-5 rounded-xl shadow-2xl">
+        <img id="lightbox-img" src="" alt="Full Inspection" class="max-h-[75vh] w-auto object-contain artwork-blend" />
+      </div>
+      <div class="mt-4 text-center text-[#FCFBF7]">
+        <h4 id="lightbox-title" class="font-display text-xl"></h4>
+        <p id="lightbox-meta" class="font-mono text-xs text-[#DFD9CE] mt-1"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                             -->
+  <!-- ======================================================== -->
+  <script>
+    const STORAGE_KEY = 'tactile_sketchbooks_archive_v1';
+
+    // Cover color palette for creating new volumes
+    const COVER_PALETTE = [
+      { name: 'Charcoal Linen', hex: '#232528', text: '#F5F1E8' },
+      { name: 'Forest Moss', hex: '#283B32', text: '#F4EFE4' },
+      { name: 'Terracotta Clay', hex: '#9E422B', text: '#FCF8F2' },
+      { name: 'Prussian Indigo', hex: '#223347', text: '#F3F0E8' },
+      { name: 'Ochre Mustard', hex: '#B58428', text: '#1C1B18' },
+      { name: 'Raw Kraft', hex: '#C7B293', text: '#1C1B18' },
+      { name: 'Plum Oxblood', hex: '#4B2631', text: '#F7F2EA' },
+    ];
+
+    // Helper to convert inline SVG string into clean data URI
+    function svgToDataUri(svgContent) {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svgContent.trim());
+    }
+
+    // Procedurally generated high-detail SVG ink & pencil sample illustrations
+    const SAMPLE_ARTWORKS = {
+      botanicalFern: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620" width="500" height="620">
+          <rect width="500" height="620" fill="#FCFBF7"/>
+          <g stroke="#1C1B18" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Construction grid lines -->
+            <line x1="250" y1="45" x2="250" y2="575" stroke="#1C1B18" stroke-opacity="0.14" stroke-dasharray="4 6"/>
+            <ellipse cx="250" cy="310" rx="155" ry="240" stroke="#1C1B18" stroke-opacity="0.1" stroke-dasharray="3 5"/>
+            <!-- Main Curved Rachis Stem -->
+            <path d="M 235 565 C 242 440, 265 300, 248 80" stroke-width="2.4"/>
+            <path d="M 239 565 C 246 440, 269 300, 250 80" stroke-width="0.9" stroke-opacity="0.65"/>
+            <!-- Left & Right Pinnae (Leaves) with crosshatching -->
+            <g stroke-width="1.5">
+              <path d="M 243 510 C 200 495, 160 505, 135 520 C 165 526, 208 522, 243 510 Z" fill="#1C1B18" fill-opacity="0.04"/>
+              <path d="M 244 510 C 290 492, 335 502, 362 518 C 330 525, 285 521, 244 510 Z"/>
+              <path d="M 246 455 C 190 432, 140 442, 108 462 C 145 470, 198 466, 246 455 Z"/>
+              <path d="M 248 455 C 305 430, 358 440, 392 460 C 352 469, 298 465, 248 455 Z" fill="#1C1B18" fill-opacity="0.05"/>
+              <path d="M 250 395 C 185 368, 125 378, 92 400 C 136 410, 196 406, 250 395 Z" fill="#1C1B18" fill-opacity="0.04"/>
+              <path d="M 252 395 C 318 366, 376 376, 410 398 C 365 409, 305 405, 252 395 Z"/>
+              <path d="M 254 335 C 188 305, 130 315, 98 338 C 142 348, 200 345, 254 335 Z"/>
+              <path d="M 256 335 C 320 304, 375 314, 405 336 C 362 347, 305 344, 256 335 Z" fill="#1C1B18" fill-opacity="0.05"/>
+              <path d="M 256 275 C 198 246, 148 255, 120 276 C 158 286, 208 284, 256 275 Z" fill="#1C1B18" fill-opacity="0.04"/>
+              <path d="M 258 275 C 314 245, 362 254, 388 275 C 350 285, 302 283, 258 275 Z"/>
+              <path d="M 255 218 C 208 192, 168 200, 144 218 C 176 227, 216 225, 255 218 Z"/>
+              <path d="M 256 218 C 302 191, 342 199, 365 217 C 334 226, 294 224, 256 218 Z" fill="#1C1B18" fill-opacity="0.05"/>
+              <path d="M 252 165 C 216 144, 186 150, 168 165 C 194 172, 224 171, 252 165 Z"/>
+              <path d="M 253 165 C 288 143, 318 149, 336 164 C 310 171, 280 170, 253 165 Z"/>
+              <path d="M 249 120 C 226 105, 206 109, 194 120 C 212 125, 232 124, 249 120 Z"/>
+              <path d="M 250 120 C 273 105, 293 109, 305 120 C 287 125, 267 124, 250 120 Z"/>
+            </g>
+            <!-- Fine hatching veins -->
+            <g stroke-width="0.7" stroke-opacity="0.65">
+              <line x1="246" y1="455" x2="132" y2="452"/>
+              <line x1="248" y1="455" x2="365" y2="450"/>
+              <line x1="250" y1="395" x2="115" y2="390"/>
+              <line x1="252" y1="395" x2="385" y2="388"/>
+              <line x1="254" y1="335" x2="122" y2="328"/>
+              <line x1="256" y1="335" x2="380" y2="326"/>
+              <line x1="256" y1="275" x2="142" y2="268"/>
+              <line x1="258" y1="275" x2="364" y2="266"/>
+            </g>
+            <!-- Unfurling fiddlehead tip -->
+            <path d="M 248 80 C 246 58, 262 50, 266 64 C 269 73, 258 78, 254 71" stroke-width="1.6"/>
+            <!-- Botanical Fig. annotation -->
+            <text x="65" y="575" font-family="monospace" font-size="11" fill="#1C1B18" stroke="none" opacity="0.7">FIG. 01 — DRYOPTERIS FILIX-MAS</text>
+          </g>
+        </svg>
+      `),
+      inkMushroom: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620" width="500" height="620">
+          <rect width="500" height="620" fill="#FCFBF7"/>
+          <g stroke="#1C1B18" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Ground moss & pebbles -->
+            <path d="M 95 510 Q 250 495 405 512" stroke-width="1.4"/>
+            <path d="M 125 524 Q 250 514 375 525" stroke-width="0.8" stroke-opacity="0.5"/>
+            <!-- Large Mushroom Cap -->
+            <path d="M 105 275 C 110 145, 390 145, 395 275 C 330 295, 170 295, 105 275 Z" stroke-width="2.3" fill="#1C1B18" fill-opacity="0.03"/>
+            <!-- Cap contour shading lines -->
+            <path d="M 135 245 C 165 175, 335 175, 365 245" stroke-width="0.9" stroke-opacity="0.5"/>
+            <path d="M 162 222 C 195 178, 305 178, 338 222" stroke-width="0.8" stroke-opacity="0.4"/>
+            <!-- Stipple dots on cap -->
+            <g fill="#1C1B18" stroke="none" opacity="0.7">
+              <circle cx="195" cy="195" r="2.2"/><circle cx="245" cy="182" r="2.6"/><circle cx="295" cy="198" r="2"/>
+              <circle cx="165" cy="230" r="1.8"/><circle cx="225" cy="215" r="2.4"/><circle cx="275" cy="218" r="2.1"/>
+              <circle cx="328" cy="228" r="2"/><circle cx="210" cy="245" r="1.5"/><circle cx="265" cy="242" r="1.7"/>
+            </g>
+            <!-- Gills under cap -->
+            <g stroke-width="0.9" stroke-opacity="0.75">
+              <line x1="120" y1="278" x2="215" y2="292"/>
+              <line x1="145" y1="283" x2="220" y2="294"/>
+              <line x1="175" y1="287" x2="228" y2="295"/>
+              <line x1="380" y1="278" x2="285" y2="292"/>
+              <line x1="355" y1="283" x2="280" y2="294"/>
+              <line x1="325" y1="287" x2="272" y2="295"/>
+            </g>
+            <!-- Stalk / Stipe -->
+            <path d="M 222 292 C 218 365, 205 445, 212 508 C 235 515, 268 515, 288 508 C 292 445, 280 365, 276 292" stroke-width="2.1"/>
+            <!-- Veil ring -->
+            <path d="M 216 338 Q 250 355 282 336 Q 250 346 216 338 Z" stroke-width="1.4" fill="#FCFBF7"/>
+            <!-- Stalk shadow hatching -->
+            <g stroke-width="0.8" stroke-opacity="0.6">
+              <path d="M 268 355 Q 276 356 281 354"/>
+              <path d="M 266 372 Q 277 373 283 371"/>
+              <path d="M 265 390 Q 278 391 285 389"/>
+              <path d="M 264 410 Q 279 411 286 409"/>
+              <path d="M 264 430 Q 280 431 287 429"/>
+              <path d="M 265 452 Q 281 453 288 451"/>
+              <path d="M 266 475 Q 281 476 288 474"/>
+            </g>
+            <!-- Companion smaller mushroom -->
+            <path d="M 315 430 C 318 382, 392 382, 395 430 C 368 438, 342 438, 315 430 Z" stroke-width="1.8"/>
+            <path d="M 346 435 C 344 462, 340 488, 342 509 L 368 509 C 370 488, 366 462, 364 435" stroke-width="1.7"/>
+            <text x="65" y="575" font-family="monospace" font-size="11" fill="#1C1B18" stroke="none" opacity="0.7">FIG. 02 — MYCENA WOODLAND STUDY</text>
+          </g>
+        </svg>
+      `),
+      archFacade: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620" width="500" height="620">
+          <rect width="500" height="620" fill="#FCFBF7"/>
+          <g stroke="#1C1B18" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Perspective horizon & vanishing guides -->
+            <line x1="40" y1="520" x2="460" y2="520" stroke-width="1.8"/>
+            <line x1="55" y1="528" x2="445" y2="528" stroke-width="0.7" stroke-opacity="0.5"/>
+            <!-- Main Building Block -->
+            <rect x="115" y="155" width="270" height="365" stroke-width="2.2"/>
+            <!-- Pitched Roof & Cornice -->
+            <polygon points="95,155 250,75 405,155" stroke-width="2.2" fill="#1C1B18" fill-opacity="0.04"/>
+            <line x1="102" y1="165" x2="398" y2="165" stroke-width="1.3"/>
+            <!-- Roof tile hatching -->
+            <g stroke-width="0.75" stroke-opacity="0.55">
+              <line x1="140" y1="135" x2="360" y2="135"/>
+              <line x1="175" y1="115" x2="325" y2="115"/>
+              <line x1="210" y1="96" x2="290" y2="96"/>
+            </g>
+            <!-- Attic Circular Rose Window -->
+            <circle cx="250" cy="126" r="14" stroke-width="1.5"/>
+            <line x1="250" y1="112" x2="250" y2="140" stroke-width="0.9"/>
+            <line x1="236" y1="126" x2="264" y2="126" stroke-width="0.9"/>
+            <!-- Upper Story Windows (3 arched windows) -->
+            <g stroke-width="1.6">
+              <path d="M 145 270 L 145 215 A 22 22 0 0 1 189 215 L 189 270 Z"/>
+              <path d="M 228 270 L 228 215 A 22 22 0 0 1 272 215 L 272 270 Z"/>
+              <path d="M 311 270 L 311 215 A 22 22 0 0 1 355 215 L 355 270 Z"/>
+            </g>
+            <!-- Window panes & deep shadow hatching -->
+            <g stroke-width="0.85">
+              <line x1="167" y1="193" x2="167" y2="270"/><line x1="145" y1="232" x2="189" y2="232"/>
+              <line x1="250" y1="193" x2="250" y2="270"/><line x1="228" y1="232" x2="272" y2="232"/>
+              <line x1="333" y1="193" x2="333" y2="270"/><line x1="311" y1="232" x2="355" y2="232"/>
+              <rect x="148" y="212" width="16" height="55" fill="#1C1B18" fill-opacity="0.14" stroke="none"/>
+              <rect x="231" y="212" width="16" height="55" fill="#1C1B18" fill-opacity="0.14" stroke="none"/>
+              <rect x="314" y="212" width="16" height="55" fill="#1C1B18" fill-opacity="0.14" stroke="none"/>
+            </g>
+            <!-- Stringcourse Divider -->
+            <line x1="115" y1="305" x2="385" y2="305" stroke-width="1.5"/>
+            <line x1="115" y1="312" x2="385" y2="312" stroke-width="0.8"/>
+            <!-- Ground Floor Timber Framing & Entrance Arch -->
+            <path d="M 218 520 L 218 415 A 32 32 0 0 1 282 415 L 282 520" stroke-width="2"/>
+            <path d="M 225 520 L 225 418 A 25 25 0 0 1 275 418 L 275 520" stroke-width="1.1" fill="#1C1B18" fill-opacity="0.08"/>
+            <!-- Timber Braces -->
+            <line x1="115" y1="312" x2="195" y2="410" stroke-width="1.4"/>
+            <line x1="385" y1="312" x2="305" y2="410" stroke-width="1.4"/>
+            <!-- Stonework texture blocks -->
+            <g stroke-width="0.9" stroke-opacity="0.65">
+              <rect x="135" y="455" width="28" height="14"/>
+              <rect x="150" y="469" width="32" height="14"/>
+              <rect x="320" y="445" width="30" height="14"/>
+              <rect x="308" y="459" width="28" height="14"/>
+            </g>
+            <text x="65" y="575" font-family="monospace" font-size="11" fill="#1C1B18" stroke="none" opacity="0.7">ELEVATION — OLD TOWN GUILDHOUSE</text>
+          </g>
+        </svg>
+      `),
+      archBridge: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620" width="500" height="620">
+          <rect width="500" height="620" fill="#FCFBF7"/>
+          <g stroke="#1C1B18" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Distant hills & clouds -->
+            <path d="M 55 245 Q 155 185 260 235 T 445 220" stroke-width="1.1" stroke-opacity="0.5"/>
+            <path d="M 110 135 Q 145 118 180 135 Q 205 125 230 138" stroke-width="1" stroke-opacity="0.45"/>
+            <!-- Stone Bridge Parapet -->
+            <path d="M 55 315 Q 250 278 445 315" stroke-width="2.2"/>
+            <path d="M 55 332 Q 250 295 445 332" stroke-width="1.5"/>
+            <!-- Main Stone Arch -->
+            <path d="M 120 435 A 130 105 0 0 1 380 435" stroke-width="2.4"/>
+            <path d="M 134 435 A 116 92 0 0 1 366 435" stroke-width="1.2"/>
+            <!-- Voussoir Arch Stones -->
+            <g stroke-width="1.1">
+              <line x1="250" y1="330" x2="250" y2="343"/>
+              <line x1="205" y1="336" x2="209" y2="349"/>
+              <line x1="295" y1="336" x2="291" y2="349"/>
+              <line x1="163" y1="358" x2="171" y2="369"/>
+              <line x1="337" y1="358" x2="329" y2="369"/>
+              <line x1="133" y1="392" x2="145" y2="399"/>
+              <line x1="367" y1="392" x2="355" y2="399"/>
+            </g>
+            <!-- Under-arch shadow hatching -->
+            <path d="M 134 435 A 116 92 0 0 1 366 435 Z" fill="#1C1B18" fill-opacity="0.08" stroke="none"/>
+            <!-- River Water Line & Reflections -->
+            <line x1="45" y1="435" x2="455" y2="435" stroke-width="1.8"/>
+            <g stroke-width="1" stroke-opacity="0.65">
+              <line x1="95" y1="452" x2="215" y2="452"/>
+              <line x1="265" y1="455" x2="405" y2="455"/>
+              <line x1="130" y1="472" x2="355" y2="472"/>
+              <line x1="165" y1="492" x2="310" y2="492"/>
+              <line x1="200" y1="512" x2="280" y2="512"/>
+            </g>
+            <!-- Lantern Post on Bridge -->
+            <line x1="165" y1="302" x2="165" y2="255" stroke-width="1.6"/>
+            <polygon points="158,255 172,255 169,240 161,240" stroke-width="1.3"/>
+            <text x="65" y="575" font-family="monospace" font-size="11" fill="#1C1B18" stroke="none" opacity="0.7">FIELD SKETCH — CANAL STONE ARCH</text>
+          </g>
+        </svg>
+      `),
+      sacredPolyhedra: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620" width="500" height="620">
+          <rect width="500" height="620" fill="#FCFBF7"/>
+          <g stroke="#1C1B18" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Outer Compass Construction Circles -->
+            <circle cx="250" cy="295" r="185" stroke-width="0.9" stroke-opacity="0.4"/>
+            <circle cx="250" cy="295" r="145" stroke-width="1.1" stroke-dasharray="5 5" stroke-opacity="0.5"/>
+            <line x1="45" y1="295" x2="455" y2="295" stroke-width="0.7" stroke-opacity="0.35"/>
+            <line x1="250" y1="90" x2="250" y2="500" stroke-width="0.7" stroke-opacity="0.35"/>
+            <!-- Icosahedron Outer Hexagon -->
+            <polygon points="250,125 397,210 397,380 250,465 103,380 103,210" stroke-width="2.2"/>
+            <!-- Inner Equilateral Triangle -->
+            <polygon points="250,180 350,352 150,352" stroke-width="1.9" fill="#1C1B18" fill-opacity="0.04"/>
+            <!-- Connecting Polyhedron Edges -->
+            <line x1="250" y1="125" x2="250" y2="180" stroke-width="1.6"/>
+            <line x1="250" y1="125" x2="350" y2="352" stroke-width="1.1" stroke-opacity="0.55"/>
+            <line x1="250" y1="125" x2="150" y2="352" stroke-width="1.1" stroke-opacity="0.55"/>
+            <line x1="397" y1="210" x2="250" y2="180" stroke-width="1.6"/>
+            <line x1="397" y1="210" x2="350" y2="352" stroke-width="1.6"/>
+            <line x1="103" y1="210" x2="250" y2="180" stroke-width="1.6"/>
+            <line x1="103" y1="210" x2="150" y2="352" stroke-width="1.6"/>
+            <line x1="397" y1="380" x2="350" y2="352" stroke-width="1.6"/>
+            <line x1="103" y1="380" x2="150" y2="352" stroke-width="1.6"/>
+            <line x1="250" y1="465" x2="350" y2="352" stroke-width="1.6"/>
+            <line x1="250" y1="465" x2="150" y2="352" stroke-width="1.6"/>
+            <!-- Hidden back edges dashed -->
+            <polygon points="250,410 150,238 350,238" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.45"/>
+            <!-- Vertex Nodes -->
+            <g fill="#FCFBF7" stroke-width="1.6">
+              <circle cx="250" cy="125" r="4"/><circle cx="397" cy="210" r="4"/><circle cx="397" cy="380" r="4"/>
+              <circle cx="250" cy="465" r="4"/><circle cx="103" cy="380" r="4"/><circle cx="103" cy="210" r="4"/>
+              <circle cx="250" cy="180" r="4"/><circle cx="350" cy="352" r="4"/><circle cx="150" cy="352" r="4"/>
+            </g>
+            <text x="65" y="575" font-family="monospace" font-size="11" fill="#1C1B18" stroke="none" opacity="0.7">STUDY IV — PLATONIC ICOSAHEDRON</text>
+          </g>
+        </svg>
+      `),
+      handGesture: svgToDataUri(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 620" width="500" height="620">
+          <rect width="500" height="620" fill="#FCFBF7"/>
+          <g stroke="#1C1B18" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <!-- Construction Planes for Wrist & Palm -->
+            <polygon points="195,495 295,495 318,340 182,340" stroke-width="1" stroke-dasharray="4 4" stroke-opacity="0.45"/>
+            <ellipse cx="250" cy="340" rx="68" ry="18" stroke-width="0.9" stroke-opacity="0.4"/>
+            <!-- Wrist & Forearm Contour -->
+            <path d="M 192 525 C 198 465, 195 415, 182 355" stroke-width="2.1"/>
+            <path d="M 302 525 C 296 465, 304 415, 318 345" stroke-width="2.1"/>
+            <!-- Thumb -->
+            <path d="M 182 365 C 148 342, 125 305, 134 275 C 142 256, 165 268, 178 295 L 195 328" stroke-width="2"/>
+            <!-- Index Finger -->
+            <path d="M 188 335 C 184 265, 186 195, 196 148 C 202 132, 218 135, 220 155 C 222 205, 222 265, 224 322" stroke-width="2"/>
+            <!-- Middle Finger -->
+            <path d="M 224 322 C 228 242, 232 168, 244 122 C 251 106, 267 110, 268 130 C 268 182, 264 248, 262 322" stroke-width="2"/>
+            <!-- Ring Finger (slightly bent) -->
+            <path d="M 262 322 C 272 258, 284 202, 298 168 C 306 154, 320 160, 316 178 C 306 218, 296 270, 292 328" stroke-width="2"/>
+            <!-- Little Finger -->
+            <path d="M 292 328 C 308 282, 326 242, 342 216 C 350 205, 362 212, 356 228 C 344 262, 330 304, 318 345" stroke-width="2"/>
+            <!-- Joint Crease & Form Hatching -->
+            <g stroke-width="0.9" stroke-opacity="0.6">
+              <path d="M 193 215 Q 207 219 219 215"/>
+              <path d="M 233 195 Q 249 199 264 195"/>
+              <path d="M 278 228 Q 292 233 305 230"/>
+              <path d="M 205 395 Q 245 415 285 385"/>
+              <path d="M 225 435 Q 260 445 292 425"/>
+            </g>
+            <text x="65" y="575" font-family="monospace" font-size="11" fill="#1C1B18" stroke="none" opacity="0.7">ANATOMY — 5-MIN GESTURE & PLANES</text>
+          </g>
+        </svg>
+      `)
+    };
+
+    // Initial Pre-populated Sketchbook Volumes
+    const DEFAULT_SKETCHBOOKS = [
+      {
+        id: 'book-2026-ink',
+        title: 'Ink & Botanicals',
+        year: '2026',
+        coverColor: '#24352E',
+        textColor: '#F5F1E8',
+        paperSpec: '180gsm Cold Press Cotton',
+        drawings: [
+          {
+            id: 'drw-101',
+            title: 'Dryopteris Fern Frond Study',
+            date: 'Oct 04, 2026',
+            medium: '0.2mm & 0.5mm Sakura Micron Fineliner',
+            notes: 'Observed morning light filtering through the conservatory glass. Focused on tapering line weight along the central rachis and leaving clean negative space between the leaflets.',
+            imageUrl: SAMPLE_ARTWORKS.botanicalFern
+          },
+          {
+            id: 'drw-102',
+            title: 'Woodland Mycena Cluster',
+            date: 'Oct 11, 2026',
+            medium: 'Fountain Pen & Stipple Ink',
+            notes: 'Experimented with stippling density on the cap crown versus directional contour hatching down the stipe to convey dampness and organic curvature.',
+            imageUrl: SAMPLE_ARTWORKS.inkMushroom
+          }
+        ]
+      },
+      {
+        id: 'book-2025-arch',
+        title: 'Urban & Stone Notes',
+        year: '2025',
+        coverColor: '#9E422B',
+        textColor: '#FCF8F2',
+        paperSpec: '160gsm Warm Ivory Cartridge',
+        drawings: [
+          {
+            id: 'drw-201',
+            title: 'Old Town Guildhouse Elevation',
+            date: 'Aug 19, 2025',
+            medium: '2H Graphite & Waterproof Sepia Ink',
+            notes: 'Sketched standing across the cobblestone square. Laid down a light 2H perspective grid first before committing to the timber framing and deep window shadows.',
+            imageUrl: SAMPLE_ARTWORKS.archFacade
+          },
+          {
+            id: 'drw-202',
+            title: 'Canal Stone Arch & Lantern',
+            date: 'Sep 02, 2025',
+            medium: 'Bamboo Reed Pen & Diluted India Ink',
+            notes: 'Quick 25-minute field study before dusk. Kept the water reflections minimal with horizontal broken strokes so the eye stays anchored on the voussoir arch stones.',
+            imageUrl: SAMPLE_ARTWORKS.archBridge
+          }
+        ]
+      },
+      {
+        id: 'book-2024-form',
+        title: 'Form & Geometry',
+        year: '2024',
+        coverColor: '#232528',
+        textColor: '#F4EFE4',
+        paperSpec: '200gsm Smooth Bristol',
+        drawings: [
+          {
+            id: 'drw-301',
+            title: 'Platonic Icosahedron Construction',
+            date: 'Nov 14, 2024',
+            medium: 'Technical Drafting Pen & Brass Compass',
+            notes: 'Constructed purely from nested golden-ratio circles and equilateral subdivisions without measuring angles. Dotted lines reveal the hidden rear vertices.',
+            imageUrl: SAMPLE_ARTWORKS.sacredPolyhedra
+          },
+          {
+            id: 'drw-302',
+            title: 'Hand Structure & Block Planes',
+            date: 'Dec 03, 2024',
+            medium: 'HB & 2B Mechanical Graphite',
+            notes: 'Breaking down the metacarpal wedge and wrist cylinder into simple planar blocks before rounding out the tendons and knuckle creases.',
+            imageUrl: SAMPLE_ARTWORKS.handGesture
+          }
+        ]
+      }
+    ];
+
+    // Application State
+    let sketchbooks = [];
+    let currentFilter = 'ALL';
+    let currentBookId = null;
+    let currentPageIndex = 0;
+    let isFlipping = false;
+    let uploadedImageDataUrl = '';
+    let isCreatingNewBook = false;
+    let deleteConfirmPending = false;
+    let resetConfirmPending = false;
+
+    // Initialize Application
+    function initApp() {
+      loadFromStorage();
+      renderCoverSwatches();
+      renderShelf();
+      setupDragAndDrop();
+      setupKeyboardShortcuts();
+    }
+
+    // Load from localStorage or seed defaults
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            sketchbooks = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Error reading sketchbook archive:', err);
+      }
+      sketchbooks = JSON.parse(JSON.stringify(DEFAULT_SKETCHBOOKS));
+      saveToStorage();
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sketchbooks));
+      } catch (err) {
+        showToast('Storage limit reached! Export a .JSON backup to free space.', 'error');
+      }
+    }
+
+    // Toast notification helper
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'error' ? 'bg-[#9E3B24] text-white' : 'bg-[#1C1B18] text-[#FCFBF7]';
+      toast.className = `${bgClass} pointer-events-auto px-4 py-3 rounded-xl shadow-lg font-mono text-xs flex items-center gap-2.5 animate-fade-up border border-white/10`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-amber-300' : 'bg-[#B44C32]'}"></span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    // ==========================================
+    // VIEW 1: SKETCHBOOK SHELF RENDERING
+    // ==========================================
+    function renderShelf() {
+      const grid = document.getElementById('books-grid');
+      const filtersWrap = document.getElementById('shelf-filters');
+      const emptyState = document.getElementById('shelf-empty-state');
+      const statsLabel = document.getElementById('archive-stats-label');
+
+      // Update total counts
+      const totalDrawings = sketchbooks.reduce((acc, b) => acc + b.drawings.length, 0);
+      statsLabel.textContent = `${sketchbooks.length} VOLUMES / ${totalDrawings} DRAWINGS`;
+
+      // Render filter pills (ALL + unique years)
+      const years = ['ALL', ...new Set(sketchbooks.map(b => b.year))];
+      filtersWrap.innerHTML = years.map(yr => {
+        const active = currentFilter === yr;
+        return `
+          <button onclick="setShelfFilter('${yr}')"
+            class="font-mono text-xs uppercase tracking-wider px-3.5 py-1.5 rounded-full transition-all ${
+              active
+                ? 'bg-[#1C1B18] text-[#FCFBF7] shadow-xs'
+                : 'bg-[#FCFBF7] text-[#6E6A61] border border-[#DFD9CE] hover:border-[#1C1B18] hover:text-[#1C1B18]'
+            }">
+            ${yr === 'ALL' ? 'All Volumes' : yr}
+          </button>
+        `;
+      }).join('');
+
+      const filteredBooks = currentFilter === 'ALL'
+        ? sketchbooks
+        : sketchbooks.filter(b => b.year === currentFilter);
+
+      if (filteredBooks.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filteredBooks.map((book, idx) => {
+        const count = book.drawings.length;
+        const previewThumb = count > 0 ? book.drawings[0].imageUrl : '';
+        return `
+          <div class="book-stage flex flex-col items-center">
+            <button onclick="openSketchbook('${book.id}')"
+              class="sketchbook-volume group w-full max-w-[285px] aspect-[3/4] rounded-r-xl rounded-l-sm flex text-left overflow-hidden focus:outline-none"
+              style="background-color: ${book.coverColor}; color: ${book.textColor};">
+
+              <!-- Left Spine Crease -->
+              <div class="w-6 sm:w-7 h-full book-spine-groove border-r border-black/25 shrink-0 flex flex-col justify-between items-center py-5">
+                <span class="font-mono text-[9px] tracking-widest opacity-60 [writing-mode:vertical-rl] rotate-180">VOL. 0${idx + 1}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-current opacity-40"></span>
+              </div>
+
+              <!-- Main Cover Board -->
+              <div class="relative flex-1 p-5 sm:p-6 flex flex-col justify-between">
+                <!-- Top Year & Page Count Badges -->
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-mono text-[11px] uppercase tracking-[0.18em] px-2 py-0.5 rounded border border-current/25 bg-black/10">
+                    ${book.year}
+                  </span>
+                  <span class="font-mono text-[11px] opacity-80">
+                    ${count} ${count === 1 ? 'page' : 'pages'}
+                  </span>
+                </div>
+
+                <!-- Embossed Cover Label Plate -->
+                <div class="my-auto py-4">
+                  <div class="border-y border-current/25 py-4">
+                    <h2 class="font-display text-2xl sm:text-[26px] font-semibold leading-tight tracking-tight">
+                      ${escapeHtml(book.title)}
+                    </h2>
+                    <p class="mt-2 font-mono text-[10px] uppercase tracking-widest opacity-70">
+                      ${escapeHtml(book.paperSpec || 'Archival Sketch Paper')}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Bottom Cover Footer + Hover OPEN Badge -->
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    ${previewThumb ? `<img src="${previewThumb}" alt="" class="w-7 h-7 rounded object-cover bg-[#FCFBF7] p-0.5 border border-white/20 opacity-90" />` : ''}
+                    <span class="font-mono text-[10px] uppercase tracking-widest opacity-65">STUDIO EDITION</span>
+                  </div>
+
+                  <span class="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest px-2.5 py-1 rounded bg-[#FCFBF7] text-[#1C1B18] font-semibold shadow-sm opacity-90 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
+                    OPEN →
+                  </span>
+                </div>
+
+                <!-- Vertical Elastic Closure Band on Right Side -->
+                <div class="elastic-band absolute top-0 bottom-0 right-4 w-3.5 pointer-events-none"></div>
+              </div>
+
+              <!-- Realistic Stacked Paper Edges on Far Right -->
+              <div class="w-2.5 h-[96%] my-auto book-page-edges rounded-r-xs shrink-0"></div>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setShelfFilter(filterVal) {
+      currentFilter = filterVal;
+      renderShelf();
+    }
+
+    // ==========================================
+    // VIEW 2: OPEN SKETCHBOOK SPREAD VIEWER
+    // ==========================================
+    function openSketchbook(bookId, startPageIdx = 0) {
+      const book = sketchbooks.find(b => b.id === bookId);
+      if (!book) return;
+
+      currentBookId = bookId;
+      currentPageIndex = Math.max(0, Math.min(startPageIdx, book.drawings.length - 1));
+      deleteConfirmPending = false;
+
+      document.getElementById('view-shelf').classList.add('hidden');
+      document.getElementById('view-viewer').classList.remove('hidden');
+
+      // Update Nav underline
+      document.getElementById('nav-shelf-btn').classList.remove('underline', 'font-medium');
+      document.getElementById('nav-shelf-btn').classList.add('text-[#6E6A61]');
+
+      // Set hardcover binding color
+      document.getElementById('viewer-hardcover-frame').style.backgroundColor = book.coverColor;
+      document.getElementById('viewer-book-dot').style.backgroundColor = book.coverColor;
+      document.getElementById('viewer-book-title').textContent = book.title;
+      document.getElementById('viewer-book-year').textContent = book.year;
+
+      renderCurrentSpread();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateToShelf() {
+      currentBookId = null;
+      document.getElementById('view-viewer').classList.add('hidden');
+      document.getElementById('view-shelf').classList.remove('hidden');
+
+      const navBtn = document.getElementById('nav-shelf-btn');
+      navBtn.classList.add('underline', 'font-medium');
+      navBtn.classList.remove('text-[#6E6A61]');
+
+      renderShelf();
+    }
+
+    function renderCurrentSpread() {
+      const book = sketchbooks.find(b => b.id === currentBookId);
+      if (!book) return;
+
+      const total = book.drawings.length;
+      deleteConfirmPending = false;
+      const delBtn = document.getElementById('delete-drawing-btn');
+      if (delBtn) delBtn.textContent = 'Delete';
+
+      if (total === 0) {
+        document.getElementById('page-plate-label').textContent = 'EMPTY VOLUME';
+        document.getElementById('spread-artwork-img').src = svgToDataUri(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+            <rect width="400" height="400" fill="#FCFBF7"/>
+            <text x="200" y="200" text-anchor="middle" font-family="monospace" font-size="13" fill="#8A8479">No drawings in this volume yet.</text>
+          </svg>
+        `);
+        document.getElementById('spread-medium-tag').textContent = book.paperSpec || 'Blank Page';
+        document.getElementById('spread-day-badge').textContent = 'ENTRY 00 / 00';
+        document.getElementById('spread-date').textContent = book.year;
+        document.getElementById('spread-title').textContent = 'Blank Sketchbook Spread';
+        document.getElementById('spread-medium-pill').textContent = 'Ready for your first drawing';
+        document.getElementById('spread-notes').textContent = 'Click "+ Page" above to add your first drawing to this sketchbook.';
+        document.getElementById('left-page-num').textContent = 'p. 01';
+        document.getElementById('right-page-num').textContent = 'p. 02';
+        document.getElementById('prev-page-btn').disabled = true;
+        document.getElementById('next-page-btn').disabled = true;
+        document.getElementById('thumbnail-strip').innerHTML = '';
+        return;
+      }
+
+      const drawing = book.drawings[currentPageIndex];
+      const padIdx = String(currentPageIndex + 1).padStart(2, '0');
+      const padTotal = String(total).padStart(2, '0');
+      const leftNum = String(currentPageIndex * 2 + 1).padStart(2, '0');
+      const rightNum = String(currentPageIndex * 2 + 2).padStart(2, '0');
+
+      document.getElementById('page-plate-label').textContent = `PLATE ${padIdx}`;
+      document.getElementById('spread-artwork-img').src = drawing.imageUrl;
+      document.getElementById('spread-medium-tag').textContent = book.paperSpec || 'Archival Paper';
+      document.getElementById('spread-day-badge').textContent = `ENTRY ${padIdx} / ${padTotal}`;
+      document.getElementById('spread-date').textContent = drawing.date || book.year;
+      document.getElementById('spread-title').textContent = drawing.title;
+      document.getElementById('spread-medium-pill').textContent = drawing.medium || 'Ink & Graphite';
+      document.getElementById('spread-notes').textContent = drawing.notes || 'No studio notes recorded for this page.';
+      document.getElementById('left-page-num').textContent = `p. ${leftNum}`;
+      document.getElementById('right-page-num').textContent = `p. ${rightNum}`;
+
+      document.getElementById('prev-page-btn').disabled = currentPageIndex === 0;
+      document.getElementById('next-page-btn').disabled = currentPageIndex >= total - 1;
+
+      renderThumbnailStrip(book);
+    }
+
+    function renderThumbnailStrip(book) {
+      const strip = document.getElementById('thumbnail-strip');
+      strip.innerHTML = book.drawings.map((drw, idx) => {
+        const isCurrent = idx === currentPageIndex;
+        return `
+          <button onclick="jumpToPage(${idx})" title="${escapeHtml(drw.title)}"
+            class="group relative shrink-0 w-12 h-14 rounded-md overflow-hidden border-2 transition-all bg-[#FCFBF7] p-0.5 ${
+              isCurrent
+                ? 'border-[#B44C32] scale-110 shadow-md'
+                : 'border-[#DFD9CE] opacity-65 hover:opacity-100 hover:border-[#1C1B18]'
+            }">
+            <img src="${drw.imageUrl}" alt="" class="w-full h-full object-contain artwork-blend" />
+            <span class="absolute bottom-0 inset-x-0 bg-[#1C1B18]/75 text-white font-mono text-[9px] text-center leading-tight py-0.5">
+              ${String(idx + 1).padStart(2, '0')}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // 3D Page Flip Animation + State Transition
+    function flipPage(direction) {
+      if (isFlipping || !currentBookId) return;
+      const book = sketchbooks.find(b => b.id === currentBookId);
+      if (!book) return;
+
+      const targetIndex = currentPageIndex + direction;
+      if (targetIndex < 0 || targetIndex >= book.drawings.length) return;
+
+      isFlipping = true;
+      const animLayer = document.getElementById('flip-animation-layer');
+
+      // Create realistic turning paper leaf
+      const leaf = document.createElement('div');
+      leaf.className = `flip-leaf paper-grain bg-[#FCFBF7] border border-[#E2DCD0] ${
+        direction > 0 ? 'flip-next rounded-r-xl' : 'flip-prev rounded-l-xl'
+      }`;
+      animLayer.innerHTML = '';
+      animLayer.appendChild(leaf);
+
+      // Update underlying page mid-flip for tactile continuity
+      setTimeout(() => {
+        currentPageIndex = targetIndex;
+        renderCurrentSpread();
+      }, 240);
+
+      setTimeout(() => {
+        animLayer.innerHTML = '';
+        isFlipping = false;
+      }, 590);
+    }
+
+    function jumpToPage(targetIdx) {
+      if (targetIdx === currentPageIndex) return;
+      const dir = targetIdx > currentPageIndex ? 1 : -1;
+      currentPageIndex = targetIdx - dir;
+      flipPage(dir);
+    }
+
+    // ==========================================
+    // LIGHTBOX FULLSCREEN INSPECTION
+    // ==========================================
+    function openLightbox() {
+      const book = sketchbooks.find(b => b.id === currentBookId);
+      if (!book || book.drawings.length === 0) return;
+      const drawing = book.drawings[currentPageIndex];
+
+      document.getElementById('lightbox-img').src = drawing.imageUrl;
+      document.getElementById('lightbox-title').textContent = drawing.title;
+      document.getElementById('lightbox-meta').textContent = `${book.title} (${book.year}) • ${drawing.medium}`;
+
+      const modal = document.getElementById('modal-lightbox');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('modal-lightbox');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // ==========================================
+    // ADD / EDIT DRAWING & CREATE VOLUME MODAL
+    // ==========================================
+    function renderCoverSwatches() {
+      const container = document.getElementById('cover-color-swatches');
+      container.innerHTML = COVER_PALETTE.map((swatch, idx) => `
+        <button type="button" onclick="selectCoverColor('${swatch.hex}', this)" title="${swatch.name}"
+          class="cover-swatch w-7 h-7 rounded-full border-2 transition-transform hover:scale-110 ${
+            idx === 1 ? 'border-[#1C1B18] scale-110 ring-2 ring-[#B44C32]/40' : 'border-white shadow-xs'
+          }"
+          style="background-color: ${swatch.hex};">
+        </button>
+      `).join('');
+      document.getElementById('new-book-color').value = COVER_PALETTE[1].hex;
+    }
+
+    function selectCoverColor(hex, btnEl) {
+      document.getElementById('new-book-color').value = hex;
+      document.querySelectorAll('.cover-swatch').forEach(el => {
+        el.classList.remove('border-[#1C1B18]', 'scale-110', 'ring-2', 'ring-[#B44C32]/40');
+        el.classList.add('border-white');
+      });
+      btnEl.classList.remove('border-white');
+      btnEl.classList.add('border-[#1C1B18]', 'scale-110', 'ring-2', 'ring-[#B44C32]/40');
+    }
+
+    function openAddDrawingModal(preselectedBookId = null) {
+      const modal = document.getElementById('modal-drawing');
+      document.getElementById('drawing-form').reset();
+      document.getElementById('form-editing-drawing-id').value = '';
+      document.getElementById('modal-drawing-heading').textContent = 'Add New Drawing';
+      uploadedImageDataUrl = '';
+      resetUploadPreview();
+
+      // Default today's formatted date
+      const today = new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' });
+      document.getElementById('form-date').value = today;
+
+      // Populate sketchbook dropdown
+      const select = document.getElementById('form-book-select');
+      select.innerHTML = sketchbooks.map(b => `
+        <option value="${b.id}">${escapeHtml(b.title)} (${b.year})</option>
+      `).join('');
+
+      if (preselectedBookId) {
+        select.value = preselectedBookId;
+      } else if (currentBookId) {
+        select.value = currentBookId;
+      }
+
+      isCreatingNewBook = false;
+      document.getElementById('new-book-fields').classList.add('hidden');
+      document.getElementById('existing-book-select-wrap').classList.remove('hidden');
+      document.getElementById('toggle-new-book-btn').textContent = '+ Create New Sketchbook';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditCurrentDrawing() {
+      const book = sketchbooks.find(b => b.id === currentBookId);
+      if (!book || book.drawings.length === 0) return;
+      const drawing = book.drawings[currentPageIndex];
+
+      openAddDrawingModal(book.id);
+      document.getElementById('modal-drawing-heading').textContent = 'Edit Sketchbook Entry';
+      document.getElementById('form-editing-drawing-id').value = drawing.id;
+      document.getElementById('form-title').value = drawing.title;
+      document.getElementById('form-date').value = drawing.date || '';
+      document.getElementById('form-medium').value = drawing.medium || '';
+      document.getElementById('form-notes').value = drawing.notes || '';
+
+      uploadedImageDataUrl = drawing.imageUrl;
+      showUploadPreview(drawing.imageUrl);
+    }
+
+    function closeAddDrawingModal() {
+      const modal = document.getElementById('modal-drawing');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function toggleNewBookFields() {
+      isCreatingNewBook = !isCreatingNewBook;
+      const newFields = document.getElementById('new-book-fields');
+      const existingWrap = document.getElementById('existing-book-select-wrap');
+      const toggleBtn = document.getElementById('toggle-new-book-btn');
+
+      if (isCreatingNewBook) {
+        newFields.classList.remove('hidden');
+        existingWrap.classList.add('hidden');
+        toggleBtn.textContent = '← Choose Existing Volume';
+      } else {
+        newFields.classList.add('hidden');
+        existingWrap.classList.remove('hidden');
+        toggleBtn.textContent = '+ Create New Sketchbook';
+      }
+    }
+
+    // Automatic Image Resizing & Compression for reliable localStorage persistence
+    function compressAndResizeImage(file, maxDimension = 1200, quality = 0.84) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDimension || height > maxDimension) {
+              if (width > height) {
+                height = Math.round((height * maxDimension) / width);
+                width = maxDimension;
+              } else {
+                width = Math.round((width * maxDimension) / height);
+                height = maxDimension;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            // Fill warm ivory background so transparent PNGs blend cleanly
+            ctx.fillStyle = '#FCFBF7';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = event.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const compressedDataUrl = await compressAndResizeImage(file);
+        uploadedImageDataUrl = compressedDataUrl;
+        document.getElementById('form-image-url').value = '';
+        showUploadPreview(compressedDataUrl);
+      } catch (err) {
+        showToast('Could not process image file.', 'error');
+      }
+    }
+
+    function handleImageUrlInput(url) {
+      if (url && url.trim().startsWith('http')) {
+        uploadedImageDataUrl = url.trim();
+        showUploadPreview(uploadedImageDataUrl);
+      }
+    }
+
+    function showUploadPreview(src) {
+      document.getElementById('upload-placeholder').classList.add('hidden');
+      document.getElementById('upload-preview-wrap').classList.remove('hidden');
+      document.getElementById('upload-preview-img').src = src;
+    }
+
+    function resetUploadPreview() {
+      document.getElementById('upload-placeholder').classList.remove('hidden');
+      document.getElementById('upload-preview-wrap').classList.add('hidden');
+      document.getElementById('upload-preview-img').src = '';
+    }
+
+    function setupDragAndDrop() {
+      const dropZone = document.getElementById('drop-zone');
+      ['dragenter', 'dragover'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          dropZone.classList.add('border-[#B44C32]', 'bg-[#F2EDE2]');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evtName => {
+        dropZone.addEventListener(evtName, (e) => {
+          e.preventDefault();
+          dropZone.classList.remove('border-[#B44C32]', 'bg-[#F2EDE2]');
+        });
+      });
+      dropZone.addEventListener('drop', async (e) => {
+        const file = e.dataTransfer.files[0];
+        if (file && file.type.startsWith('image/')) {
+          const compressed = await compressAndResizeImage(file);
+          uploadedImageDataUrl = compressed;
+          showUploadPreview(compressed);
+        }
+      });
+    }
+
+    function handleDrawingFormSubmit(event) {
+      event.preventDefault();
+      const editingId = document.getElementById('form-editing-drawing-id').value;
+      const title = document.getElementById('form-title').value.trim();
+      const date = document.getElementById('form-date').value.trim() || '2026';
+      const medium = document.getElementById('form-medium').value.trim() || 'Ink & Graphite';
+      const notes = document.getElementById('form-notes').value.trim();
+
+      if (!uploadedImageDataUrl) {
+        showToast('Please upload a drawing image or provide an image URL.', 'error');
+        return;
+      }
+
+      let targetBookId = document.getElementById('form-book-select').value;
+
+      // Create new sketchbook volume if toggled
+      if (isCreatingNewBook) {
+        const newTitle = document.getElementById('new-book-title').value.trim();
+        const newYear = document.getElementById('new-book-year').value.trim() || '2026';
+        const newColor = document.getElementById('new-book-color').value || '#24352E';
+
+        if (!newTitle) {
+          showToast('Please enter a title for your new sketchbook.', 'error');
+          return;
+        }
+
+        const swatchObj = COVER_PALETTE.find(s => s.hex === newColor) || { text: '#F5F1E8' };
+        const newBook = {
+          id: 'book-' + Date.now(),
+          title: newTitle,
+          year: newYear,
+          coverColor: newColor,
+          textColor: swatchObj.text,
+          paperSpec: '180gsm Archival Sketch Paper',
+          drawings: []
+        };
+        sketchbooks.unshift(newBook);
+        targetBookId = newBook.id;
+      }
+
+      const targetBook = sketchbooks.find(b => b.id === targetBookId);
+      if (!targetBook) return;
+
+      if (editingId) {
+        // Update existing entry (and move if book changed)
+        let existingDrawing = null;
+        sketchbooks.forEach(b => {
+          const idx = b.drawings.findIndex(d => d.id === editingId);
+          if (idx !== -1) {
+            existingDrawing = b.drawings[idx];
+            if (b.id !== targetBookId) {
+              b.drawings.splice(idx, 1);
+            }
+          }
+        });
+
+        if (existingDrawing) {
+          existingDrawing.title = title;
+          existingDrawing.date = date;
+          existingDrawing.medium = medium;
+          existingDrawing.notes = notes;
+          existingDrawing.imageUrl = uploadedImageDataUrl;
+
+          if (!targetBook.drawings.some(d => d.id === editingId)) {
+            targetBook.drawings.push(existingDrawing);
+          }
+        }
+        saveToStorage();
+        closeAddDrawingModal();
+        showToast('Sketchbook entry updated.');
+        const newIdx = targetBook.drawings.findIndex(d => d.id === editingId);
+        openSketchbook(targetBook.id, newIdx >= 0 ? newIdx : 0);
+      } else {
+        // Add new drawing to end of chosen volume
+        const newDrawing = {
+          id: 'drw-' + Date.now(),
+          title,
+          date,
+          medium,
+          notes,
+          imageUrl: uploadedImageDataUrl
+        };
+        targetBook.drawings.push(newDrawing);
+        saveToStorage();
+        closeAddDrawingModal();
+        showToast(`Saved "${title}" to ${targetBook.title}.`);
+        openSketchbook(targetBook.id, targetBook.drawings.length - 1);
+      }
+    }
+
+    // Two-step inline delete confirmation (never uses confirm())
+    function requestDeleteCurrentDrawing() {
+      const book = sketchbooks.find(b => b.id === currentBookId);
+      if (!book || book.drawings.length === 0) return;
+
+      const btn = document.getElementById('delete-drawing-btn');
+      if (!deleteConfirmPending) {
+        deleteConfirmPending = true;
+        btn.textContent = 'Confirm Delete?';
+        showToast('Click "Confirm Delete?" again to remove this page.', 'error');
+        setTimeout(() => {
+          if (deleteConfirmPending) {
+            deleteConfirmPending = false;
+            btn.textContent = 'Delete';
+          }
+        }, 4000);
+        return;
+      }
+
+      deleteConfirmPending = false;
+      btn.textContent = 'Delete';
+      book.drawings.splice(currentPageIndex, 1);
+      saveToStorage();
+      showToast('Page removed from sketchbook.');
+
+      if (currentPageIndex >= book.drawings.length) {
+        currentPageIndex = Math.max(0, book.drawings.length - 1);
+      }
+      renderCurrentSpread();
+    }
+
+    // ==========================================
+    // ABOUT, BACKUP EXPORT / IMPORT & RESET
+    // ==========================================
+    function openAboutModal() {
+      updateStorageMeter();
+      resetConfirmPending = false;
+      document.getElementById('reset-samples-btn').textContent = 'Reset Default Samples';
+      const modal = document.getElementById('modal-about');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAboutModal() {
+      const modal = document.getElementById('modal-about');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function updateStorageMeter() {
+      const raw = localStorage.getItem(STORAGE_KEY) || '';
+      const bytes = new Blob([raw]).size;
+      const mb = (bytes / (1024 * 1024)).toFixed(2);
+      const pct = Math.min(100, Math.max(3, Math.round((bytes / (5 * 1024 * 1024)) * 100)));
+      document.getElementById('storage-usage-text').textContent = `${mb} MB / ~5.0 MB`;
+      document.getElementById('storage-usage-bar').style.width = `${pct}%`;
+    }
+
+    function exportBackupJSON() {
+      const dataStr = JSON.stringify(sketchbooks, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStamp = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `sketchbooks-archive-${dateStamp}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Backup exported as .json file.');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!Array.isArray(imported)) throw new Error('Invalid format');
+          sketchbooks = imported;
+          saveToStorage();
+          updateStorageMeter();
+          closeAboutModal();
+          navigateToShelf();
+          showToast(`Imported ${sketchbooks.length} sketchbook volumes.`);
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function handleResetSamples() {
+      const btn = document.getElementById('reset-samples-btn');
+      if (!resetConfirmPending) {
+        resetConfirmPending = true;
+        btn.textContent = 'Click again to confirm reset';
+        return;
+      }
+      resetConfirmPending = false;
+      btn.textContent = 'Reset Default Samples';
+      sketchbooks = JSON.parse(JSON.stringify(DEFAULT_SKETCHBOOKS));
+      saveToStorage();
+      updateStorageMeter();
+      closeAboutModal();
+      navigateToShelf();
+      showToast('Restored default sample sketchbooks.');
+    }
+
+    // Keyboard navigation for open sketchbook & modals
+    function setupKeyboardShortcuts() {
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeLightbox();
+          closeAddDrawingModal();
+          closeAboutModal();
+          return;
+        }
+
+        // Ignore arrow keys if typing inside an input/textarea
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+        if (currentBookId && !document.getElementById('view-viewer').classList.contains('hidden')) {
+          if (e.key === 'ArrowRight') {
+            flipPage(1);
+          } else if (e.key === 'ArrowLeft') {
+            flipPage(-1);
+          }
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
