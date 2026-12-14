@@ -10,7 +10,7 @@
             height: 100%;
             margin: 0;
             padding: 0;
-            background-color: #ffffff; /* Updated to pure white */
+            background-color: #ffffff;
             font-family: 'Aptos', 'Segoe UI', system-ui, -apple-system, sans-serif;
             overflow: hidden; 
         }
@@ -25,11 +25,19 @@
             align-items: center;
         }
 
-        /* Top Corner Pill Buttons */
-        .top-link {
+        /* Top-Left Button Group */
+        .top-left-group {
             position: fixed;
             top: 24px;
+            left: 24px;
             z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Top Corner Pill Buttons */
+        .top-link {
             display: inline-flex;
             align-items: center;
             gap: 8px;
@@ -45,12 +53,11 @@
             transition: color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
         }
 
-        .websites-link {
-            left: 24px;
-        }
-
         .library-link {
+            position: fixed;
+            top: 24px;
             right: 24px;
+            z-index: 20;
         }
 
         .top-link svg {
@@ -145,14 +152,16 @@
         @media (max-width: 768px) {
             .corner-video { width: 300px; }
             h1 { font-size: 12vw; }
-            .top-link {
+            .top-left-group {
                 top: 16px;
+                left: 16px;
+                gap: 8px;
+            }
+            .top-link {
                 padding: 10px;
             }
-            .websites-link {
-                left: 16px;
-            }
             .library-link {
+                top: 16px;
                 right: 16px;
             }
             .top-link span {
@@ -163,16 +172,28 @@
 </head>
 <body>
 
-    <a href="/websites/" class="top-link websites-link" aria-label="Useful Websites" title="Useful Websites">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
-             fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="10"/>
-            <line x1="2" y1="12" x2="22" y2="12"/>
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
-        </svg>
-        <span>Websites</span>
-    </a>
+    <div class="top-left-group">
+        <a href="/useful-websites/" class="top-link" aria-label="Useful Websites" title="Useful Websites">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="2" y1="12" x2="22" y2="12"/>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span>Useful Websites</span>
+        </a>
+
+        <a href="/sketchbook/" class="top-link" aria-label="Sketchbook" title="Sketchbook">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+            </svg>
+            <span>Sketchbook</span>
+        </a>
+    </div>
 
     <a href="/library/" class="top-link library-link" aria-label="Personal Library" title="Personal Library">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
